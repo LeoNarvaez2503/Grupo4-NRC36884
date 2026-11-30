@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="
+             https://jakarta.ee/xml/ns/persistence
+             https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+
+    <persistence-unit name="EurekaBankPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>ec.edu.monster.model.Cliente</class>
+        <class>ec.edu.monster.model.Usuario</class>
+        <class>ec.edu.monster.model.Cuenta</class>
+        <class>ec.edu.monster.model.Movimiento</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <!-- Propiedades estándar Jakarta Persistence (usadas por JpaUtil en RESOURCE_LOCAL) -->
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="com.mysql.cj.jdbc.Driver"/>
+            <!-- Se pueden sobrescribir con variables de entorno EUREKA_DB_URL, EUREKA_DB_USER y EUREKA_DB_PASSWORD -->
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:mysql://database-1.cjq6q8wk86a7.sa-east-1.rds.amazonaws.com:3306/eurekabank_mashup_db?sslMode=REQUIRED&amp;fallbackToSystemKeyStore=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8"/>
+            <property name="jakarta.persistence.jdbc.user"
+                      value="eureka_app"/>
+            <property name="jakarta.persistence.jdbc.password"
+                      value="EurekaApp#2026"/>
+
+            <!-- Respaldo para Payara JPADeployer + proveedor dedicado para AWS RDS -->
+            <property name="eurekabank.jdbc.driver"
+                      value="com.mysql.cj.jdbc.Driver"/>
+            <property name="eurekabank.jdbc.url"
+                      value="jdbc:mysql://database-1.cjq6q8wk86a7.sa-east-1.rds.amazonaws.com:3306/eurekabank_mashup_db?sslMode=REQUIRED&amp;fallbackToSystemKeyStore=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8"/>
+            <property name="eurekabank.jdbc.user"
+                      value="eureka_app"/>
+            <property name="eurekabank.jdbc.password"
+                      value="EurekaApp#2026"/>
+            <property name="hibernate.connection.provider_class"
+                      value="ec.edu.monster.config.AwsRdsConnectionProvider"/>
+
+            <property name="hibernate.dialect"
+                      value="org.hibernate.dialect.MySQLDialect"/>
+            <property name="hibernate.hbm2ddl.auto"
+                      value="validate"/>
+            <property name="hibernate.show_sql"
+                      value="true"/>
+            <property name="hibernate.format_sql"
+                      value="true"/>
+            <!-- Evita ClassCircularityError del bytecode enhancer de Hibernate 6.6 en Payara WebappClassLoader -->
+            <property name="hibernate.enhancer.enableDirtyTracking"
+                      value="false"/>
+            <property name="hibernate.enhancer.enableLazyInitialization"
+                      value="false"/>
+            <property name="hibernate.enhancer.enableAssociationManagement"
+                      value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>
