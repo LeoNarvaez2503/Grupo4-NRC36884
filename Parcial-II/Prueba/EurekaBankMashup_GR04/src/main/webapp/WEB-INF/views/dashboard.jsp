@@ -30,11 +30,14 @@
     </header>
 
     <nav class="mu-nav">
-        <a href="${pageContext.request.contextPath}/dashboard" class="active">Campus Dashboard</a>
-        <a href="${pageContext.request.contextPath}/cuentas">Mis cuentas MU</a>
+        <a href="${pageContext.request.contextPath}/dashboard" class="active">Dashboard</a>
+        <a href="${pageContext.request.contextPath}/cuentas">Cuentas MU</a>
         <a href="${pageContext.request.contextPath}/movimientos">Movimientos</a>
-        <a href="${pageContext.request.contextPath}/conversion">Oficina de Divisas</a>
-        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir del Campus</a>
+        <a href="${pageContext.request.contextPath}/conversion">Divisas</a>
+        <a href="${pageContext.request.contextPath}/pago-qr">Pagos QR</a>
+        <a href="${pageContext.request.contextPath}/pagos/historial">Historial QR</a>
+        <a href="${pageContext.request.contextPath}/agencias">Agencias y Rutas</a>
+        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir</a>
     </nav>
 
     <main>
@@ -212,13 +215,13 @@
                                         <td><c:out value="${mov.fechaFormateada}"/></td>
                                         <td><c:out value="${mov.cuenta.numeroCuenta}"/></td>
                                         <td>
-                                            <span class="badge ${mov.tipo == 'DEPOSITO' ? 'badge-deposito' : 'badge-retiro'}">
+                                            <span class="badge ${(mov.tipo == 'DEPOSITO' or mov.tipo == 'PAGO_QR_ENTRADA' or mov.tipo == 'TRANSFERENCIA_ENTRADA' or mov.tipo == 'REVERSO_PAGO_QR') ? 'badge-deposito' : 'badge-retiro'}">
                                                 <c:out value="${mov.tipo}"/>
                                             </span>
                                         </td>
                                         <td><c:out value="${mov.descripcion}"/></td>
-                                        <td class="${mov.tipo == 'DEPOSITO' ? 'amount-positive' : 'amount-negative'}">
-                                            ${mov.tipo == 'DEPOSITO' ? '+' : '-'}
+                                        <td class="${(mov.tipo == 'DEPOSITO' or mov.tipo == 'PAGO_QR_ENTRADA' or mov.tipo == 'TRANSFERENCIA_ENTRADA' or mov.tipo == 'REVERSO_PAGO_QR') ? 'amount-positive' : 'amount-negative'}">
+                                            ${(mov.tipo == 'DEPOSITO' or mov.tipo == 'PAGO_QR_ENTRADA' or mov.tipo == 'TRANSFERENCIA_ENTRADA' or mov.tipo == 'REVERSO_PAGO_QR') ? '+' : '-'}
                                             <fmt:formatNumber value="${mov.valor}" minFractionDigits="2" maxFractionDigits="2"/>
                                         </td>
                                         <td>

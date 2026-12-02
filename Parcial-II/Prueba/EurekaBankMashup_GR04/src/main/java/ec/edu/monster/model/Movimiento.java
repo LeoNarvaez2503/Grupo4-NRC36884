@@ -21,7 +21,7 @@ public class Movimiento {
     @JoinColumn(name = "id_cuenta", nullable = false)
     private Cuenta cuenta;
 
-    @Column(length = 20, nullable = false)
+    @Column(length = 30, nullable = false)
     private String tipo;
 
     @Column(precision = 15, scale = 2, nullable = false)

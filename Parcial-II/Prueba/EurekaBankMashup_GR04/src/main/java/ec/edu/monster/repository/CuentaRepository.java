@@ -16,6 +16,24 @@ public class CuentaRepository {
         }
     }
 
+    public Cuenta buscarPorNumeroCuenta(String numeroCuenta) {
+        if (numeroCuenta == null || numeroCuenta.isBlank()) {
+            return null;
+        }
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            List<Cuenta> res = em.createQuery(
+                    "SELECT c FROM Cuenta c WHERE c.numeroCuenta = :num",
+                    Cuenta.class
+            )
+            .setParameter("num", numeroCuenta.trim())
+            .getResultList();
+            return res.isEmpty() ? null : res.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Cuenta> listarPorCliente(Long idCliente) {
         EntityManager em = JpaUtil.getEntityManager();
         try {

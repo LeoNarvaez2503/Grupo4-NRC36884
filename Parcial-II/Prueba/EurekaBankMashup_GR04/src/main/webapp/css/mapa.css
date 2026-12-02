@@ -1,0 +1,123 @@
+.mapa-layout {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.panel-mapa {
+    padding: 20px;
+}
+
+.mapa-card {
+    padding: 12px;
+    min-width: 0;
+}
+
+#map {
+    width: 100%;
+    height: 680px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    z-index: 1;
+}
+
+.ubicacion-manual-box {
+    margin: 10px 0 12px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.estado-mapa {
+    background: var(--mu-teal-soft);
+    color: var(--mu-navy-deep);
+    border: 1px solid #cadbe0;
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin: 0 0 14px;
+}
+
+.datos-agencia-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--mu-navy);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.ruta {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 4px;
+}
+
+.ruta.ruta-activa {
+    border-color: var(--mu-navy);
+    border-left: 4px solid var(--mu-sage);
+    background: #ffffff;
+}
+
+.ruta h4 {
+    margin: 0 0 6px;
+    color: var(--mu-navy-deep);
+    font-size: 0.94rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ruta p {
+    margin: 3px 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+}
+
+.ruta button {
+    margin-top: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+}
+
+.instrucciones-panel {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.instrucciones-panel h4 {
+    margin: 0 0 8px;
+    color: var(--mu-navy-deep);
+    font-size: 0.92rem;
+}
+
+.instrucciones-lista {
+    max-height: 220px;
+    overflow-y: auto;
+    padding-left: 18px;
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text);
+}
+
+.instrucciones-lista li {
+    margin-bottom: 5px;
+}
+
+@media (max-width: 900px) {
+    .mapa-layout {
+        grid-template-columns: 1fr;
+    }
+    #map {
+        height: 460px;
+    }
+}

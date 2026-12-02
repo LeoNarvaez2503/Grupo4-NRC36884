@@ -13,6 +13,10 @@
         <class>ec.edu.monster.model.Usuario</class>
         <class>ec.edu.monster.model.Cuenta</class>
         <class>ec.edu.monster.model.Movimiento</class>
+        <class>ec.edu.monster.model.Establecimiento</class>
+        <class>ec.edu.monster.model.CodigoQR</class>
+        <class>ec.edu.monster.model.Pago</class>
+        <class>ec.edu.monster.model.Agencia</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

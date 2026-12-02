@@ -29,11 +29,14 @@
     </header>
 
     <nav class="mu-nav">
-        <a href="${pageContext.request.contextPath}/dashboard">Campus Dashboard</a>
-        <a href="${pageContext.request.contextPath}/cuentas">Mis cuentas MU</a>
+        <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
+        <a href="${pageContext.request.contextPath}/cuentas">Cuentas MU</a>
         <a href="${pageContext.request.contextPath}/movimientos">Movimientos</a>
-        <a href="${pageContext.request.contextPath}/conversion" class="active">Oficina de Divisas</a>
-        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir del Campus</a>
+        <a href="${pageContext.request.contextPath}/conversion" class="active">Divisas</a>
+        <a href="${pageContext.request.contextPath}/pago-qr">Pagos QR</a>
+        <a href="${pageContext.request.contextPath}/pagos/historial">Historial QR</a>
+        <a href="${pageContext.request.contextPath}/agencias">Agencias y Rutas</a>
+        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir</a>
     </nav>
 
     <main>

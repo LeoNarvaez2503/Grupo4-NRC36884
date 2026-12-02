@@ -119,6 +119,96 @@ public class CuentaService {
         }
     }
 
+    /**
+     * Transfiere un monto entre dos cuentas de EurekaBank en una sola transacción ACID
+     * con bloqueo pesimista ordenado por id_cuenta para evitar deadlocks.
+     */
+    public void transferir(Long idCuentaOrigen, String numeroCuentaDestino, BigDecimal valor, String descripcion) {
+        validarValor(valor);
+        if (idCuentaOrigen == null) {
+            throw new IllegalArgumentException("La cuenta de origen es obligatoria");
+        }
+        if (numeroCuentaDestino == null || numeroCuentaDestino.isBlank()) {
+            throw new IllegalArgumentException("Debe ingresar el número de cuenta de destino");
+        }
+
+        BigDecimal monto = valor.setScale(2, RoundingMode.HALF_UP);
+        String destinoNum = numeroCuentaDestino.trim();
+        String nota = (descripcion == null || descripcion.isBlank()) ? "" : " - " + descripcion.trim();
+
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            Cuenta destinoRef = em.createQuery(
+                    "SELECT c FROM Cuenta c WHERE c.numeroCuenta = :num",
+                    Cuenta.class
+            )
+            .setParameter("num", destinoNum)
+            .getResultStream()
+            .findFirst()
+            .orElse(null);
+
+            if (destinoRef == null) {
+                throw new IllegalArgumentException("La cuenta de destino no existe");
+            }
+            Long idCuentaDestino = destinoRef.getIdCuenta();
+            if (idCuentaOrigen.equals(idCuentaDestino)) {
+                throw new IllegalArgumentException("No se puede transferir a la misma cuenta");
+            }
+
+            Long primero = Math.min(idCuentaOrigen, idCuentaDestino);
+            Long segundo = Math.max(idCuentaOrigen, idCuentaDestino);
+
+            Cuenta c1 = em.find(Cuenta.class, primero, LockModeType.PESSIMISTIC_WRITE);
+            Cuenta c2 = em.find(Cuenta.class, segundo, LockModeType.PESSIMISTIC_WRITE);
+
+            Cuenta origen = idCuentaOrigen.equals(primero) ? c1 : c2;
+            Cuenta destino = idCuentaDestino.equals(primero) ? c1 : c2;
+
+            validarCuenta(origen);
+            validarCuenta(destino);
+
+            if (!origen.getMoneda().equalsIgnoreCase(destino.getMoneda())) {
+                throw new IllegalArgumentException("Las monedas de las cuentas de origen y destino no coinciden");
+            }
+            if (origen.getSaldo().compareTo(monto) < 0) {
+                throw new IllegalArgumentException("Saldo insuficiente para realizar la transferencia");
+            }
+
+            BigDecimal nuevoSaldoOrigen = origen.getSaldo().subtract(monto);
+            BigDecimal nuevoSaldoDestino = destino.getSaldo().add(monto);
+            origen.setSaldo(nuevoSaldoOrigen);
+            destino.setSaldo(nuevoSaldoDestino);
+
+            Movimiento salida = new Movimiento();
+            salida.setCuenta(origen);
+            salida.setTipo("TRANSFERENCIA_SALIDA");
+            salida.setValor(monto);
+            salida.setDescripcion("Transferencia a cuenta " + destino.getNumeroCuenta() + nota);
+            salida.setSaldoResultante(nuevoSaldoOrigen);
+            em.persist(salida);
+
+            Movimiento entrada = new Movimiento();
+            entrada.setCuenta(destino);
+            entrada.setTipo("TRANSFERENCIA_ENTRADA");
+            entrada.setValor(monto);
+            entrada.setDescripcion("Transferencia desde cuenta " + origen.getNumeroCuenta() + nota);
+            entrada.setSaldoResultante(nuevoSaldoDestino);
+            em.persist(entrada);
+
+            em.getTransaction().commit();
+        } catch (IllegalArgumentException e) {
+            rollbackSeguro(em);
+            throw e;
+        } catch (Exception e) {
+            rollbackSeguro(em);
+            throw new RuntimeException("Error al realizar la transferencia", e);
+        } finally {
+            em.close();
+        }
+    }
+
     private void rollbackSeguro(EntityManager em) {
         if (em.getTransaction().isActive()) {
             em.getTransaction().rollback();

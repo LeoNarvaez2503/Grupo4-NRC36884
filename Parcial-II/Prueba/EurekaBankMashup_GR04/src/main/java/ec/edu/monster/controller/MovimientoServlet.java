@@ -116,6 +116,12 @@ public class MovimientoServlet extends HttpServlet {
             } else if ("RETIRO".equals(tipo)) {
                 cuentaService.retirar(idCuenta, valor, descripcion);
                 session.setAttribute("flashExito", "Retiro registrado correctamente por " + valor + ".");
+            } else if ("TRANSFERENCIA".equals(tipo)) {
+                String numeroCuentaDestino = request.getParameter("numeroCuentaDestino");
+                cuentaService.transferir(idCuenta, numeroCuentaDestino, valor, descripcion);
+                session.setAttribute("flashExito",
+                        "Transferencia registrada correctamente por " + valor
+                                + " hacia la cuenta " + numeroCuentaDestino.trim() + ".");
             } else {
                 throw new IllegalArgumentException("Tipo de movimiento inválido");
             }

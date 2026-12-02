@@ -29,11 +29,14 @@
     </header>
 
     <nav class="mu-nav">
-        <a href="${pageContext.request.contextPath}/dashboard">Campus Dashboard</a>
-        <a href="${pageContext.request.contextPath}/cuentas" class="active">Mis cuentas MU</a>
+        <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
+        <a href="${pageContext.request.contextPath}/cuentas" class="active">Cuentas MU</a>
         <a href="${pageContext.request.contextPath}/movimientos">Movimientos</a>
-        <a href="${pageContext.request.contextPath}/conversion">Oficina de Divisas</a>
-        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir del Campus</a>
+        <a href="${pageContext.request.contextPath}/conversion">Divisas</a>
+        <a href="${pageContext.request.contextPath}/pago-qr">Pagos QR</a>
+        <a href="${pageContext.request.contextPath}/pagos/historial">Historial QR</a>
+        <a href="${pageContext.request.contextPath}/agencias">Agencias y Rutas</a>
+        <a href="${pageContext.request.contextPath}/logout" class="logout-link">Salir</a>
     </nav>
 
     <main>
@@ -66,7 +69,12 @@
         <section class="card">
             <div class="section-header">
                 <h2>Detalle de cuentas bancarias</h2>
-                <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/dashboard">Regresar al Campus</a>
+                <div class="actions-cell">
+                    <button type="button" class="btn-mike btn-sm" data-open-op-modal="true">
+                        Nueva operación (Depósito / Retiro / Transferencia)
+                    </button>
+                    <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/dashboard">Regresar al Campus</a>
+                </div>
             </div>
             <div class="table-responsive">
                 <table>
@@ -95,6 +103,14 @@
                                     </span>
                                 </td>
                                 <td class="actions-cell">
+                                    <c:if test="${cuenta.estado == 'ACTIVA'}">
+                                        <button type="button"
+                                                class="btn btn-mike btn-sm"
+                                                data-open-op-modal="true"
+                                                data-cuenta-id="${cuenta.idCuenta}">
+                                            Operar
+                                        </button>
+                                    </c:if>
                                     <a class="btn btn-sm"
                                        href="${pageContext.request.contextPath}/movimientos?idCuenta=${cuenta.idCuenta}">
                                         Movimientos
@@ -110,62 +126,61 @@
                 </table>
             </div>
         </section>
-
-        <!-- Formulario de Depósito / Retiro (RF06 / RF07) -->
-        <section class="card mashup-card">
-            <span class="mashup-badge"><span class="live-dot"></span> Ventanilla Transaccional MU (ACID)</span>
-            <div class="section-header">
-                <h3>Registrar depósito o retiro</h3>
-            </div>
-            <div class="mu-assistant-box">
-                <img src="${pageContext.request.contextPath}/img/mike-vsherk.jpg" alt="Asistente Ventanilla MU">
-                <div>
-                    <strong>Ventanilla segura del Campus MU</strong>
-                    <p>Operaciones protegidas con token CSRF y bloqueo pesimista (<code>PESSIMISTIC_WRITE</code>) sobre AWS RDS MySQL.</p>
-                </div>
-            </div>
-            <form method="POST" action="${pageContext.request.contextPath}/movimientos" data-validate-monto="true">
-                <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
-                <input type="hidden" name="origenVista" value="cuentas">
-
-                <div class="grid-2">
-                    <div>
-                        <label for="idCuenta">Cuenta bancaria MU</label>
-                        <select id="idCuenta" name="idCuenta" required>
-                            <c:forEach var="cuenta" items="${cuentas}">
-                                <option value="${cuenta.idCuenta}">
-                                    <c:out value="${cuenta.numeroCuenta}"/> - <c:out value="${cuenta.tipo}"/>
-                                    (<c:out value="${cuenta.moneda}"/> <fmt:formatNumber value="${cuenta.saldo}" minFractionDigits="2" maxFractionDigits="2"/>)
-                                    [<c:out value="${cuenta.estado}"/>]
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="tipo">Tipo de operación</label>
-                        <select id="tipo" name="tipo" required>
-                            <option value="DEPOSITO">Depósito</option>
-                            <option value="RETIRO">Retiro</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid-2">
-                    <div>
-                        <label for="valor">Valor</label>
-                        <input type="number" id="valor" name="valor" step="0.01" min="0.01" placeholder="Ej. 100.00" required>
-                    </div>
-                    <div>
-                        <label for="descripcion">Descripción (opcional)</label>
-                        <input type="text" id="descripcion" name="descripcion" maxlength="200" placeholder="Ej. Beca MU / Materiales de Sustos">
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-mike">Ejecutar operación</button>
-            </form>
-        </section>
     </main>
+
+    <!-- Modal unificado: Depósito / Retiro / Transferencia -->
+    <div id="modalOperacion" class="mu-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="mu-modal">
+            <div class="mu-modal-header">
+                <h3>Operación bancaria MU</h3>
+                <button type="button" class="mu-modal-close" data-close-modal="true" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="mu-modal-body">
+                <form method="POST" action="${pageContext.request.contextPath}/movimientos" data-validate-monto="true">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
+                    <input type="hidden" name="origenVista" value="cuentas">
+
+                    <label for="idCuentaOp">Cuenta bancaria</label>
+                    <select id="idCuentaOp" name="idCuenta" required>
+                        <c:forEach var="cuenta" items="${cuentas}">
+                            <option value="${cuenta.idCuenta}">
+                                <c:out value="${cuenta.numeroCuenta}"/> - <c:out value="${cuenta.tipo}"/>
+                                (<c:out value="${cuenta.moneda}"/> <fmt:formatNumber value="${cuenta.saldo}" minFractionDigits="2" maxFractionDigits="2"/>)
+                                [<c:out value="${cuenta.estado}"/>]
+                            </option>
+                        </c:forEach>
+                    </select>
+
+                    <label for="tipoOp">Tipo de operación</label>
+                    <select id="tipoOp" name="tipo" data-op-select="true" required>
+                        <option value="DEPOSITO">Depósito</option>
+                        <option value="RETIRO">Retiro</option>
+                        <option value="TRANSFERENCIA">Transferencia</option>
+                    </select>
+
+                    <div class="hidden-field" data-destino-group="true">
+                        <label for="numeroCuentaDestinoOp">Cuenta de destino (EurekaBank)</label>
+                        <input type="text"
+                               id="numeroCuentaDestinoOp"
+                               name="numeroCuentaDestino"
+                               maxlength="30"
+                               placeholder="Ej. 22000099999">
+                    </div>
+
+                    <label for="valorOp">Monto (USD)</label>
+                    <input type="number" id="valorOp" name="valor" step="0.01" min="0.01" placeholder="Ej. 100.00" required>
+
+                    <label for="descripcionOp">Descripción (opcional)</label>
+                    <input type="text" id="descripcionOp" name="descripcion" maxlength="160" placeholder="Concepto de la operación">
+
+                    <div class="actions-cell" style="margin-top:4px;">
+                        <button type="submit" class="btn-mike" data-dynamic-label="true">Confirmar depósito</button>
+                        <button type="button" class="btn btn-secondary" data-close-modal="true">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <footer class="mu-footer">
         <strong>Monsters University &middot; EurekaBank Monster</strong> &middot; Grupo 04 (GR04) &middot; ec.edu.monster

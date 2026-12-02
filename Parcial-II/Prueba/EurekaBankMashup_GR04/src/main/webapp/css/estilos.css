@@ -981,3 +981,72 @@ footer.mu-footer {
 footer.mu-footer strong {
     color: var(--mu-navy);
 }
+
+/* ============================================================================
+   MODAL UNIFICADO DE OPERACIONES BANCARIAS (DEPÓSITO / RETIRO / TRANSFERENCIA)
+   ============================================================================ */
+.mu-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 30, 52, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+}
+
+.mu-modal-backdrop.open {
+    display: flex;
+}
+
+.mu-modal {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--mu-navy);
+    box-shadow: 0 16px 40px rgba(15, 29, 51, 0.24);
+    overflow: hidden;
+}
+
+.mu-modal-header {
+    padding: 16px 20px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.mu-modal-header h3 {
+    margin: 0;
+    color: var(--mu-navy-deep);
+    font-size: 1.15rem;
+}
+
+.mu-modal-close {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    border-radius: var(--radius-sm);
+}
+
+.mu-modal-close:hover {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border-color: var(--error-border);
+}
+
+.mu-modal-body {
+    padding: 20px;
+}
+
+.hidden-field {
+    display: none;
+}
