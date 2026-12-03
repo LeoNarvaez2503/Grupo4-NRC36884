@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ec.edu.monster</RootNamespace>
+    <AssemblyName>WSEurekaBankConsoleClient</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Configuracion central: 04. CONFIG/servidor.properties -->
+    <None Include="../../04. CONFIG/servidor.properties" Link="servidor.properties">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>
