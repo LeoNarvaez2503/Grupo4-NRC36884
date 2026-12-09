@@ -6,7 +6,7 @@ package ec.edu.monster.climov.model;
  */
 public class ConfiguracionConexion {
 
-    private static String host = "10.0.2.2";
+    private static String host = "192.168.18.249";
     private static int puerto = 8080;
 
     private ConfiguracionConexion() {

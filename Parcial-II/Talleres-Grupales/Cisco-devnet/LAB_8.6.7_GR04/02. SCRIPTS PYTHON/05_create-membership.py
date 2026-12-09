@@ -9,7 +9,7 @@ headers = {
 }
 body = {
     'roomId': ROOM_ID,
-    'personEmail': "acflores12@gmail.com"
+    'personEmail': PERSON_EMAIL
 }
 
 res = requests.post(url, headers=headers, json=body)

@@ -1,6 +1,7 @@
 package ec.edu.monster.climov.view;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -45,15 +46,25 @@ public class LoginView extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvEstadoLogin = findViewById(R.id.tvEstadoLogin);
 
-        etHost.setText(ConfiguracionConexion.getHost());
-        etPuerto.setText(String.valueOf(ConfiguracionConexion.getPuerto()));
+        SharedPreferences sp = getSharedPreferences("EurekaBankPrefs", MODE_PRIVATE);
+        String savedHost = sp.getString("server_host", ConfiguracionConexion.getHost());
+        int savedPort = sp.getInt("server_port", ConfiguracionConexion.getPuerto());
+
+        etHost.setText(savedHost);
+        etPuerto.setText(String.valueOf(savedPort));
+        ConfiguracionConexion.configurar(savedHost, savedPort);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item,
                 new String[]{"Ventanilla 1", "Ventanilla 2", "Ventanilla 3", "Ventanilla 4"});
         spVentanilla.setAdapter(adapter);
 
-        btnLogin.setOnClickListener(v -> procesarLogin());
+        btnLogin.setOnClickListener(v -> {
+            v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(75)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(95).start())
+                    .start();
+            procesarLogin();
+        });
     }
 
     private void procesarLogin() {
@@ -74,6 +85,9 @@ public class LoginView extends AppCompatActivity {
 
         controlador.configurarServidor(host, puerto);
         controlador.setVentanillaActiva(ventanilla);
+
+        SharedPreferences sp = getSharedPreferences("EurekaBankPrefs", MODE_PRIVATE);
+        sp.edit().putString("server_host", host).putInt("server_port", puerto).apply();
         btnLogin.setEnabled(false);
         tvEstadoLogin.setText("Conectando con servidor EurekaBank...");
 

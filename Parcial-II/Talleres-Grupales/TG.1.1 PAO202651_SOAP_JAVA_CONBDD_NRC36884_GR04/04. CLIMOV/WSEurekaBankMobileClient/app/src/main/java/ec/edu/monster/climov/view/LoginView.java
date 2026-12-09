@@ -59,7 +59,12 @@ public class LoginView extends AppCompatActivity {
                 new String[]{"Ventanilla 1", "Ventanilla 2", "Ventanilla 3", "Ventanilla 4"});
         spVentanilla.setAdapter(adapter);
 
-        btnLogin.setOnClickListener(v -> procesarLogin());
+        btnLogin.setOnClickListener(v -> {
+            v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(75)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(95).start())
+                    .start();
+            procesarLogin();
+        });
     }
 
     private void procesarLogin() {

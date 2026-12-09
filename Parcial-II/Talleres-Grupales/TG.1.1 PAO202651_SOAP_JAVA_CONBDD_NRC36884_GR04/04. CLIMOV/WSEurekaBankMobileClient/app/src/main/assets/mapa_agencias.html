@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Agencias EurekaBank</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #f8fafc; color: #0f172a; padding: 8px; }
+        .card { background: #fff; border-radius: 10px; padding: 10px; border: 1px solid #cbd5e1; margin-bottom: 8px; }
+        .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        button { border: none; border-radius: 6px; padding: 8px 10px; font-weight: bold; font-size: 12px; color: #fff; background: #2563eb; }
+        button.green { background: #059669; width: 100%; padding: 10px; }
+        button.sm { background: #0ea5e9; padding: 6px 8px; font-size: 11px; }
+        select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+        #map { width: 100%; height: 270px; border-radius: 8px; border: 1px solid #cbd5e1; }
+        .estado { font-size: 12px; color: #334155; background: #f8fafc; padding: 6px; border-radius: 6px; margin-bottom: 8px; }
+        .ruta { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 6px; font-size: 12px; }
+        .ruta.activa { border-color: #2563eb; background: #eff6ff; }
+        ol { font-size: 11px; padding-left: 16px; max-height: 140px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div id="estado" class="estado">Use GPS, un punto rápido o toque el mapa para fijar su origen.</div>
+    <div class="row">
+        <button type="button" onclick="usarGPS()">Mi GPS</button>
+        <button type="button" class="sm" onclick="fijarOrigen(-0.31450, -78.44260, 'ESPE')">ESPE</button>
+        <button type="button" class="sm" onclick="fijarOrigen(-0.18065, -78.48460, 'La Carolina')">Carolina</button>
+        <button type="button" class="sm" onclick="fijarOrigen(-0.22016, -78.51233, 'Centro')">Centro</button>
+    </div>
+    <select id="selAgencia" onchange="mostrarAgencia()">
+        <option value="">-- Seleccione Agencia --</option>
+    </select>
+    <div id="detalle" style="display:none; font-size:12px; margin-bottom:8px;"></div>
+    <select id="selCriterio" onchange="recalcular()">
+        <option value="tiempo">Más rápida (menor tiempo)</option>
+        <option value="distancia">Más corta (menor distancia)</option>
+        <option value="equilibrada">Equilibrada</option>
+    </select>
+    <button type="button" class="green" onclick="calcularRutas()">Calcular Rutas (OSRM)</button>
+</div>
+<div id="map"></div>
+<div id="rutas"></div>
+<div id="pasos"></div>
+
+<script>
+const AGENCIAS = [
+    { id: 1, codigo: "AGE001", nombre: "Agencia EurekaBank Centro", dir: "García Moreno y Sucre, Quito", tel: "022345678", lat: -0.220164, lng: -78.512327, hor: "Lun-Vie 09:00-17:00" },
+    { id: 2, codigo: "AGE002", nombre: "Agencia EurekaBank Norte", dir: "Av. Amazonas y Naciones Unidas, Quito", tel: "022345679", lat: -0.175650, lng: -78.485280, hor: "Lun-Vie 09:00-17:00" },
+    { id: 3, codigo: "AGE003", nombre: "Agencia EurekaBank Valle", dir: "Av. General Rumiñahui, Sangolquí", tel: "022345680", lat: -0.313250, lng: -78.445180, hor: "Lun-Vie 09:00-17:00" },
+    { id: 4, codigo: "AGE004", nombre: "Agencia EurekaBank Sur", dir: "Av. Maldonado y Morán Valverde, Quito", tel: "022345681", lat: -0.287410, lng: -78.545320, hor: "Lun-Vie 08:30-16:30" },
+    { id: 5, codigo: "AGE005", nombre: "Agencia EurekaBank Cumbayá", dir: "Parque Central de Cumbayá, Quito", tel: "022345682", lat: -0.203960, lng: -78.431720, hor: "Lun-Vie 09:00-17:00" }
+];
+
+const mapa = L.map("map").setView([-0.220164, -78.485280], 11);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors" }).addTo(mapa);
+
+let origen = null, mkOrigen = null, mkAgencia = null, capas = [], rutas = [];
+
+const sel = document.getElementById("selAgencia");
+AGENCIAS.forEach(a => {
+    const o = document.createElement("option");
+    o.value = a.id; o.textContent = a.nombre;
+    sel.appendChild(o);
+    const m = L.circleMarker([a.lat, a.lng], { radius: 8, color: "#0f172a", weight: 2, fillColor: "#16a34a", fillOpacity: 0.9 }).addTo(mapa);
+    m.bindPopup("<b>" + a.nombre + "</b><br>" + a.dir);
+    m.on("click", () => { sel.value = String(a.id); mostrarAgencia(); });
+});
+
+mapa.on("click", e => fijarOrigen(e.latlng.lat, e.latlng.lng, "Mapa"));
+
+function fijarOrigen(lat, lng, label) {
+    origen = [lat, lng];
+    if (mkOrigen) mapa.removeLayer(mkOrigen);
+    mkOrigen = L.marker(origen).addTo(mapa).bindPopup("<b>" + label + "</b>").openPopup();
+    mapa.setView(origen, 13);
+    document.getElementById("estado").textContent = label + " (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")";
+}
+
+function usarGPS() {
+    if (!navigator.geolocation) {
+        document.getElementById("estado").textContent = "GPS no disponible.";
+        return;
+    }
+    document.getElementById("estado").textContent = "Obteniendo GPS...";
+    navigator.geolocation.getCurrentPosition(
+        pos => fijarOrigen(pos.coords.latitude, pos.coords.longitude, "GPS"),
+        () => document.getElementById("estado").textContent = "No se obtuvo GPS. Toque el mapa o use un punto rápido.",
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+
+function mostrarAgencia() {
+    const a = AGENCIAS.find(x => String(x.id) === sel.value);
+    const d = document.getElementById("detalle");
+    if (!a) { d.style.display = "none"; return; }
+    d.style.display = "block";
+    d.innerHTML = "<b>" + a.nombre + "</b><br>" + a.dir + "<br>Tel: " + a.tel + " | " + a.hor;
+    if (mkAgencia) mapa.removeLayer(mkAgencia);
+    mkAgencia = L.marker([a.lat, a.lng]).addTo(mapa).bindPopup("<b>" + a.nombre + "</b>").openPopup();
+    mapa.setView([a.lat, a.lng], 14);
+}
+
+async function calcularRutas() {
+    if (!origen) { document.getElementById("estado").textContent = "Fije primero su origen."; return; }
+    const a = AGENCIAS.find(x => String(x.id) === sel.value);
+    if (!a) { document.getElementById("estado").textContent = "Seleccione una agencia."; return; }
+    const url = "https://router.project-osrm.org/route/v1/driving/" + origen[1] + "," + origen[0] + ";" + a.lng + "," + a.lat + "?alternatives=true&overview=full&geometries=geojson&steps=true";
+    document.getElementById("rutas").textContent = "Calculando rutas...";
+    try {
+        const r = await fetch(url);
+        const data = await r.json();
+        if (data.code !== "Ok" || !data.routes.length) {
+            document.getElementById("rutas").textContent = "Sin rutas disponibles.";
+            return;
+        }
+        rutas = data.routes;
+        renderizar();
+    } catch (e) {
+        document.getElementById("rutas").textContent = "Error OSRM: " + e;
+    }
+}
+
+function renderizar() {
+    const c = document.getElementById("rutas");
+    c.innerHTML = "";
+    rutas.forEach((r, i) => {
+        const div = document.createElement("div");
+        div.className = "ruta";
+        div.dataset.idx = String(i);
+        div.innerHTML = "<b>Ruta " + (i + 1) + "</b> — " + (r.distance / 1000).toFixed(2) + " km | " + Math.max(1, Math.round(r.duration / 60)) + " min";
+        div.onclick = () => seleccionar(i);
+        c.appendChild(div);
+    });
+    recalcular();
+}
+
+function recalcular() {
+    if (!rutas.length) return;
+    const crit = document.getElementById("selCriterio").value;
+    let mejor = 0;
+    if (crit === "equilibrada") {
+        const maxD = Math.max(...rutas.map(r => r.distance || 1));
+        const maxT = Math.max(...rutas.map(r => r.duration || 1));
+        let best = Infinity;
+        rutas.forEach((r, i) => {
+            const s = (r.distance / maxD) * 0.5 + (r.duration / maxT) * 0.5;
+            if (s < best) { best = s; mejor = i; }
+        });
+    } else {
+        rutas.forEach((r, i) => {
+            const v = crit === "tiempo" ? r.duration : r.distance;
+            const b = crit === "tiempo" ? rutas[mejor].duration : rutas[mejor].distance;
+            if (v < b) mejor = i;
+        });
+    }
+    seleccionar(mejor);
+}
+
+function seleccionar(idx) {
+    capas.forEach(l => mapa.removeLayer(l));
+    capas = [];
+    rutas.forEach((r, i) => {
+        if (i !== idx) {
+            capas.push(L.geoJSON(r.geometry, { style: { color: "#94a3b8", weight: 4, opacity: 0.5, dashArray: "5 5" } }).addTo(mapa));
+        }
+    });
+    const p = L.geoJSON(rutas[idx].geometry, { style: { color: "#2563eb", weight: 6, opacity: 0.9 } }).addTo(mapa);
+    capas.push(p);
+    mapa.fitBounds(p.getBounds(), { padding: [20, 20] });
+    document.querySelectorAll("#rutas .ruta").forEach(el => el.classList.toggle("activa", el.dataset.idx === String(idx)));
+
+    const pasosDiv = document.getElementById("pasos");
+    pasosDiv.innerHTML = "<div class='card'><b>Instrucciones:</b><ol id='olPasos'></ol></div>";
+    const ol = document.getElementById("olPasos");
+    (rutas[idx].legs || []).forEach(leg => {
+        (leg.steps || []).forEach(st => {
+            const li = document.createElement("li");
+            li.textContent = (st.maneuver ? st.maneuver.type : "avanzar") + " — " + (st.name || "vía") + " (" + (st.distance / 1000).toFixed(2) + " km)";
+            ol.appendChild(li);
+        });
+    });
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9"
+    android:background="#F8FAFC"
     android:fillViewport="true">
 
     <LinearLayout
@@ -53,6 +53,63 @@
                 android:textColor="#FFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <!-- Barra de Pestañas MashUp -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTabBanca"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:backgroundTint="#2563EB"
+                android:text="Banca"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnTabDivisas"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:backgroundTint="#475569"
+                android:text="Divisas"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnTabQR"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:backgroundTint="#475569"
+                android:text="Pago QR"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnTabAgencias"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:backgroundTint="#475569"
+                android:text="Agencias"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/seccionBanca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <!-- Indicadores KPI MashUp -->
         <LinearLayout
@@ -156,7 +213,7 @@
                     android:layout_height="44dp"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:backgroundTint="#16A34A"
+                    android:backgroundTint="#059669"
                     android:text="Depósito"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
@@ -167,7 +224,7 @@
                     android:layout_height="44dp"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:backgroundTint="#DC2626"
+                    android:backgroundTint="#E11D48"
                     android:text="Retiro"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
@@ -237,6 +294,210 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
+
+        </LinearLayout>
+
+        <!-- SECCIÓN 2: CONVERSIÓN DE DIVISAS (FRANKFURTER API) -->
+        <LinearLayout
+            android:id="@+id/seccionDivisas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#FFFFFF"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Conversión de Divisas (Frankfurter API v2)"
+                android:textColor="#0F172A"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/spMonedaOrigen"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1" />
+
+                <Spinner
+                    android:id="@+id/spMonedaDestino"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etMontoDivisa"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/edittext_border"
+                android:hint="Monto a convertir"
+                android:inputType="numberDecimal"
+                android:padding="8dp"
+                android:text="100.00"
+                android:textColor="#0F172A" />
+
+            <Button
+                android:id="@+id/btnConvertirDivisa"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#2563EB"
+                android:text="Convertir (Frankfurter API)"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvResultadoDivisa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#F8FAFC"
+                android:padding="10dp"
+                android:text="Seleccione monedas y presione Convertir."
+                android:textColor="#0F172A"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- SECCIÓN 3: PAGOS CON CÓDIGOS QR (ZXING + ACID) -->
+        <LinearLayout
+            android:id="@+id/seccionPagoQR"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#FFFFFF"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Pagos con Códigos QR (ZXing + ACID)"
+                android:textColor="#0F172A"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spComercioQR"
+                android:layout_width="match_parent"
+                android:layout_height="44dp" />
+
+            <ImageView
+                android:id="@+id/ivCodigoQR"
+                android:layout_width="200dp"
+                android:layout_height="200dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Código QR Comercio" />
+
+            <Button
+                android:id="@+id/btnEscanearCamaraQR"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#2563EB"
+                android:text="Escanear QR con Cámara"
+                android:textColor="#FFFFFF" />
+
+            <EditText
+                android:id="@+id/etPayloadQR"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/edittext_border"
+                android:hint="Payload QR"
+                android:padding="8dp"
+                android:textColor="#0F172A"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnValidarQR"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#0EA5E9"
+                android:text="Validar Payload QR"
+                android:textColor="#FFFFFF" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etCuentaOrigenQR"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/edittext_border"
+                    android:hint="Cuenta Origen"
+                    android:padding="8dp"
+                    android:text="001-0001"
+                    android:textColor="#0F172A" />
+
+                <EditText
+                    android:id="@+id/etMontoQR"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/edittext_border"
+                    android:hint="Monto USD"
+                    android:inputType="numberDecimal"
+                    android:padding="8dp"
+                    android:text="25.00"
+                    android:textColor="#0F172A" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnPagarQR"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#059669"
+                android:text="Confirmar y Pagar con QR"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvComprobanteQR"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="#F0FDF4"
+                android:padding="10dp"
+                android:text="Sin pagos QR realizados en esta sesión."
+                android:textColor="#166534"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- SECCIÓN 4: LOCALIZADOR DE AGENCIAS Y MEJOR RUTA -->
+        <LinearLayout
+            android:id="@+id/seccionAgencias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#FFFFFF"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <WebView
+                android:id="@+id/webViewAgencias"
+                android:layout_width="match_parent"
+                android:layout_height="520dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

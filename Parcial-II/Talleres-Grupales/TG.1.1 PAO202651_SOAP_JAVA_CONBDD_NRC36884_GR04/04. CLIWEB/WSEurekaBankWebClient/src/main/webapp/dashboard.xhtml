@@ -2,25 +2,48 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
-      xmlns:ui="jakarta.faces.facelets">
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough">
 <f:metadata>
     <f:event type="preRenderView" listener="#{dashboardView.verificarSesion}" />
 </f:metadata>
 <h:head>
     <meta charset="UTF-8"/>
-    <title>Monitor MashUp &amp; Operaciones - EurekaBank Web (GR04)</title>
+    <title>Monitor MashUp &amp; Operaciones - EurekaBank Web SOAP (GR04)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
-        body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+        body { margin: 0; font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
         .topbar {
-            background: #0f172a; color: #f8fafc; padding: 14px 26px;
+            background: #0f172a; color: #f8fafc; padding: 14px 28px;
             display: flex; align-items: center; justify-content: space-between;
-            border-bottom: 3px solid #38bdf8;
+            border-bottom: 3px solid #2563eb;
         }
         .topbar-left { display: flex; align-items: center; gap: 14px; }
         .topbar-title { font-size: 18px; font-weight: 700; color: #38bdf8; }
         .topbar-sub { font-size: 12px; color: #cbd5e1; }
+        .tab-bar {
+            background: #1e293b; padding: 10px 28px; display: flex; gap: 10px; flex-wrap: wrap;
+            border-bottom: 1px solid #334155;
+        }
+        .tab-btn {
+            background: #334155; color: #e2e8f0; border: none; border-radius: 999px;
+            padding: 9px 18px; font-weight: 700; font-size: 13px; cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .tab-btn:hover { background: #475569; }
+        .tab-btn.active { background: #2563eb; color: #ffffff; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
         .container { max-width: 1360px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 2.1fr 1fr; gap: 20px; }
-        .card { background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); margin-bottom: 18px; }
+        .container-single { max-width: 1360px; margin: 20px auto; padding: 0 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-map { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+        @media (max-width: 960px) {
+            .container, .grid-2, .grid-map { grid-template-columns: 1fr; }
+        }
+        .card { background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 20px 22px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); margin-bottom: 18px; }
         .card h3 { margin: 0 0 14px 0; font-size: 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
         .kpi-row { display: flex; gap: 14px; margin-bottom: 14px; }
         .kpi { flex: 1; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; }
@@ -35,16 +58,34 @@
         table.bank-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
         .badge-verde { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; display: inline-block; }
         .badge-rojo { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; display: inline-block; }
-        .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
+        .btn, .btn-sm {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+        }
+        .btn { padding: 9px 15px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
+        .btn:hover, .btn-sm:hover { filter: brightness(1.08); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); transform: translateY(-1px); }
+        .btn:active, .btn-sm:active, .tab-btn:active { transform: scale(0.96) !important; filter: brightness(0.92); }
+        .btn-loading { opacity: 0.78; pointer-events: none; animation: btn-pulse 0.8s infinite ease-in-out; }
+        @keyframes btn-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+        }
         .btn-blue { background: #2563eb; }
-        .btn-green { background: #16a34a; width: 100%; margin-bottom: 8px; padding: 10px; }
-        .btn-red { background: #dc2626; width: 100%; margin-bottom: 8px; padding: 10px; }
+        .btn-green { background: #059669; width: 100%; margin-bottom: 8px; padding: 10px; }
+        .btn-red { background: #e11d48; width: 100%; margin-bottom: 8px; padding: 10px; }
         .btn-indigo { background: #4f46e5; width: 100%; margin-bottom: 8px; padding: 10px; }
-        .btn-purple { background: #7c3aed; width: 100%; margin-bottom: 8px; padding: 10px; }
-        .btn-slate { background: #475569; width: 100%; padding: 9px; }
+        .btn-purple { background: #6366f1; width: 100%; margin-bottom: 8px; padding: 10px; }
+        .btn-slate { background: #334155; width: 100%; padding: 9px; }
         .btn-sm { background: #0ea5e9; padding: 5px 10px; font-size: 12px; border-radius: 5px; border: none; color: #fff; cursor: pointer; }
         .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; white-space: pre-line; }
         .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; white-space: pre-line; }
+        .qr-box { text-align: center; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+        .comprobante-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.6; }
+        #map { width: 100%; height: 470px; border-radius: 10px; border: 1px solid #cbd5e1; }
+        .ruta-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; }
+        .ruta-card.ruta-activa { border-color: #2563eb; background: #eff6ff; }
+        .instrucciones-lista { max-height: 190px; overflow-y: auto; font-size: 12px; padding-left: 18px; }
         @keyframes pulse-red {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.05); opacity: 0.85; }
@@ -61,7 +102,7 @@
             <div class="topbar-left">
                 <h:graphicImage value="/images/sullivan2.png" width="48" height="48" alt="Monster EurekaBank" />
                 <div>
-                    <div class="topbar-title">EUREKABANK - SUPERVISIÓN MASHUP &amp; BANCA WEB (GR04)</div>
+                    <div class="topbar-title">EUREKABANK - SUPERVISIÓN MASHUP &amp; BANCA WEB SOAP (GR04)</div>
                     <div class="topbar-sub">
                         Operador: #{loginView.sesion.nombreCompleto} (#{loginView.sesion.rol}) |
                         Dominio: ec.edu.monster | Sincronización AJAX Activa (2.5s)
@@ -82,176 +123,393 @@
         </div>
     </h:form>
 
-    <div class="container">
-        <div>
-            <h:form id="formMashup">
-                <div class="card">
-                    <h3>Semáforo de Concurrencia MashUp en Tiempo Real (VERDE = Libre | ROJO = En Proceso)</h3>
+    <div class="tab-bar">
+        <button type="button" class="tab-btn active" onclick="cambiarTab('tab-banca', this)">Banca &amp; Semáforo</button>
+        <button type="button" class="tab-btn" onclick="cambiarTab('tab-divisas', this)">Conversión de Divisas</button>
+        <button type="button" class="tab-btn" onclick="cambiarTab('tab-qr', this)">Pagos con QR</button>
+        <button type="button" class="tab-btn" onclick="cambiarTab('tab-agencias', this)">Agencias y Rutas</button>
+    </div>
 
-                    <div class="filter-bar">
-                        <h:outputLabel value="Sucursal:" style="font-weight:600; font-size:13px;" />
-                        <h:selectOneMenu value="#{dashboardView.sucursalSeleccionada}" styleClass="input">
-                            <f:selectItem itemValue="0" itemLabel="0 - Todas las Sucursales" />
-                            <f:selectItems value="#{dashboardView.sucursales}" var="s"
-                                           itemValue="#{s.idSucursal}" itemLabel="#{s.codigo} - #{s.nombre} (#{s.ciudad})" />
-                            <f:ajax listener="#{dashboardView.filtrarSucursal}" render="panelMashup" />
-                        </h:selectOneMenu>
+    <!-- PESTAÑA 1: BANCA & SEMÁFORO -->
+    <div id="tab-banca" class="tab-panel active">
+        <div class="container">
+            <div>
+                <h:form id="formMashup">
+                    <div class="card">
+                        <h3>Semáforo de Concurrencia MashUp en Tiempo Real (VERDE = Libre | ROJO = En Proceso)</h3>
 
-                        <h:inputText value="#{dashboardView.filtroBusqueda}" styleClass="input"
-                                     pt:placeholder="Cuenta o DNI..." xmlns:pt="jakarta.faces.passthrough" />
-                        <h:commandButton value="Buscar" action="#{dashboardView.buscarCuenta}" styleClass="btn btn-blue">
-                            <f:ajax execute="@form" render="panelMashup :formExtracto :formOperaciones" />
-                        </h:commandButton>
-                        <h:commandButton value="Ver Todas" action="#{dashboardView.limpiarFiltro}" styleClass="btn btn-slate" style="width:auto;">
-                            <f:ajax execute="@this" render="@form" />
-                        </h:commandButton>
+                        <div class="filter-bar">
+                            <h:outputLabel value="Sucursal:" style="font-weight:600; font-size:13px;" />
+                            <h:selectOneMenu value="#{dashboardView.sucursalSeleccionada}" styleClass="input">
+                                <f:selectItem itemValue="0" itemLabel="0 - Todas las Sucursales" />
+                                <f:selectItems value="#{dashboardView.sucursales}" var="s"
+                                               itemValue="#{s.idSucursal}" itemLabel="#{s.codigo} - #{s.nombre} (#{s.ciudad})" />
+                                <f:ajax listener="#{dashboardView.filtrarSucursal}" render="panelMashup" />
+                            </h:selectOneMenu>
 
-                        <!-- Botón oculto disparado automáticamente cada 2.5s para sincronización MashUp en vivo -->
-                        <h:commandButton id="btnPollMashup" value="poll" action="#{dashboardView.sincronizarMashup}" style="display:none;">
-                            <f:ajax execute="@this" render="panelMashup" />
-                        </h:commandButton>
-                    </div>
+                            <h:inputText value="#{dashboardView.filtroBusqueda}" styleClass="input"
+                                         pt:placeholder="Cuenta o DNI..." />
+                            <h:commandButton value="Buscar" action="#{dashboardView.buscarCuenta}" styleClass="btn btn-blue">
+                                <f:ajax execute="@form" render="panelMashup :formExtracto :formOperaciones" />
+                            </h:commandButton>
+                            <h:commandButton value="Ver Todas" action="#{dashboardView.limpiarFiltro}" styleClass="btn btn-slate" style="width:auto;">
+                                <f:ajax execute="@this" render="@form" />
+                            </h:commandButton>
 
-                    <h:panelGroup id="panelMashup" layout="block">
-                        <div class="kpi-row">
-                            <div class="kpi kpi-green">● Cuentas Libres (VERDE): #{dashboardView.totalCuentasVerdes}</div>
-                            <div class="kpi kpi-red">● Cuentas Bloqueadas en Ventanilla (ROJO): #{dashboardView.totalCuentasRojas}</div>
+                            <h:commandButton id="btnPollMashup" value="poll" action="#{dashboardView.sincronizarMashup}" style="display:none;">
+                                <f:ajax execute="@this" render="panelMashup" />
+                            </h:commandButton>
                         </div>
 
-                        <h:dataTable value="#{dashboardView.cuentas}" var="c" styleClass="bank-table">
+                        <h:panelGroup id="panelMashup" layout="block">
+                            <div class="kpi-row">
+                                <div class="kpi kpi-green">● Cuentas Libres (VERDE): #{dashboardView.totalCuentasVerdes}</div>
+                                <div class="kpi kpi-red">● Cuentas Bloqueadas en Ventanilla (ROJO): #{dashboardView.totalCuentasRojas}</div>
+                            </div>
+
+                            <h:dataTable value="#{dashboardView.cuentas}" var="c" styleClass="bank-table">
+                                <h:column>
+                                    <f:facet name="header">Cuenta</f:facet>
+                                    <strong>#{c.numeroCuenta}</strong>
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Titular</f:facet>
+                                    #{c.titularCompleto}
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">DNI</f:facet>
+                                    #{c.dniCliente}
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Sucursal</f:facet>
+                                    #{c.nombreSucursal}
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Saldo (USD)</f:facet>
+                                    $ <h:outputText value="#{c.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Semáforo MashUp</f:facet>
+                                    <h:panelGroup rendered="#{c.disponibilidadMashup eq 'ROJO'}">
+                                        <span class="badge-rojo">● ROJO (OCUPADA V#{c.ventanillaBloqueo})</span>
+                                    </h:panelGroup>
+                                    <h:panelGroup rendered="#{c.disponibilidadMashup ne 'ROJO'}">
+                                        <span class="badge-verde">● VERDE (LIBRE)</span>
+                                    </h:panelGroup>
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Acción</f:facet>
+                                    <h:commandButton value="Seleccionar / Extracto" action="#{dashboardView.seleccionarCuenta(c.numeroCuenta)}" styleClass="btn-sm">
+                                        <f:ajax execute="@this" render=":formExtracto :formOperaciones" />
+                                    </h:commandButton>
+                                </h:column>
+                            </h:dataTable>
+                        </h:panelGroup>
+                    </div>
+                </h:form>
+
+                <h:form id="formExtracto">
+                    <div class="card">
+                        <h3>Extracto Cronológico de Movimientos — Cuenta: #{dashboardView.cuentaSeleccionada}</h3>
+                        <h:dataTable value="#{dashboardView.movimientos}" var="m" styleClass="bank-table">
                             <h:column>
-                                <f:facet name="header">Cuenta</f:facet>
-                                <strong>#{c.numeroCuenta}</strong>
+                                <f:facet name="header">Nro. Operación</f:facet>
+                                #{m.numeroOperacion}
                             </h:column>
                             <h:column>
-                                <f:facet name="header">Titular</f:facet>
-                                #{c.titularCompleto}
+                                <f:facet name="header">Tipo</f:facet>
+                                <strong>#{m.tipo}</strong>
                             </h:column>
                             <h:column>
-                                <f:facet name="header">DNI</f:facet>
-                                #{c.dniCliente}
+                                <f:facet name="header">Monto</f:facet>
+                                $ <h:outputText value="#{m.monto}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
                             </h:column>
                             <h:column>
-                                <f:facet name="header">Sucursal</f:facet>
-                                #{c.nombreSucursal}
+                                <f:facet name="header">Saldo Resultante</f:facet>
+                                $ <h:outputText value="#{m.saldoResultante}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
                             </h:column>
                             <h:column>
-                                <f:facet name="header">Saldo (USD)</f:facet>
-                                $ <h:outputText value="#{c.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
+                                <f:facet name="header">Ventanilla / Responsable</f:facet>
+                                V#{m.ventanilla} - #{m.nombreEmpleado}
                             </h:column>
                             <h:column>
-                                <f:facet name="header">Semáforo MashUp</f:facet>
-                                <h:panelGroup rendered="#{c.disponibilidadMashup eq 'ROJO'}">
-                                    <span class="badge-rojo">● ROJO (OCUPADA V#{c.ventanillaBloqueo})</span>
-                                </h:panelGroup>
-                                <h:panelGroup rendered="#{c.disponibilidadMashup ne 'ROJO'}">
-                                    <span class="badge-verde">● VERDE (LIBRE)</span>
-                                </h:panelGroup>
-                            </h:column>
-                            <h:column>
-                                <f:facet name="header">Acción</f:facet>
-                                <h:commandButton value="Seleccionar / Extracto" action="#{dashboardView.seleccionarCuenta(c.numeroCuenta)}" styleClass="btn-sm">
-                                    <f:ajax execute="@this" render=":formExtracto :formOperaciones" />
-                                </h:commandButton>
+                                <f:facet name="header">Fecha / Hora</f:facet>
+                                #{m.fechaHora}
                             </h:column>
                         </h:dataTable>
-                    </h:panelGroup>
-                </div>
-            </h:form>
+                    </div>
+                </h:form>
+            </div>
 
-            <h:form id="formExtracto">
-                <div class="card">
-                    <h3>Extracto Cronológico de Movimientos — Cuenta: #{dashboardView.cuentaSeleccionada}</h3>
-                    <h:dataTable value="#{dashboardView.movimientos}" var="m" styleClass="bank-table">
-                        <h:column>
-                            <f:facet name="header">Nro. Operación</f:facet>
-                            #{m.numeroOperacion}
-                        </h:column>
-                        <h:column>
-                            <f:facet name="header">Tipo</f:facet>
-                            <strong>#{m.tipo}</strong>
-                        </h:column>
-                        <h:column>
-                            <f:facet name="header">Monto</f:facet>
-                            $ <h:outputText value="#{m.monto}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
-                        </h:column>
-                        <h:column>
-                            <f:facet name="header">Saldo Resultante</f:facet>
-                            $ <h:outputText value="#{m.saldoResultante}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
-                        </h:column>
-                        <h:column>
-                            <f:facet name="header">Ventanilla / Responsable</f:facet>
-                            V#{m.ventanilla} - #{m.nombreEmpleado}
-                        </h:column>
-                        <h:column>
-                            <f:facet name="header">Fecha / Hora</f:facet>
-                            #{m.fechaHora}
-                        </h:column>
-                    </h:dataTable>
-                </div>
-            </h:form>
+            <div>
+                <h:form id="formOperaciones">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 style="margin:0;">Operaciones Transaccionales ACID</h3>
+                            <h:graphicImage value="/images/sullivan.png" width="40" height="40" alt="Monster Pose" />
+                        </div>
+
+                        <h:panelGroup rendered="#{not empty dashboardView.mensajeAlerta}">
+                            <div class="#{dashboardView.exitoAlerta ? 'alert-ok' : 'alert-err'}">
+                                #{dashboardView.mensajeAlerta}
+                            </div>
+                        </h:panelGroup>
+
+                        <h:outputLabel value="Cuenta Objetivo / Origen:" styleClass="lbl" />
+                        <h:inputText id="txtCuentaOrigen" value="#{dashboardView.cuentaSeleccionada}" styleClass="input-full" />
+
+                        <h:outputLabel value="Cuenta Destino (para Transferencia):" styleClass="lbl" />
+                        <h:inputText id="txtCuentaDestino" value="#{dashboardView.cuentaDestino}" styleClass="input-full" />
+
+                        <h:outputLabel value="Importe Monetario (USD):" styleClass="lbl" />
+                        <h:inputText id="txtMonto" value="#{dashboardView.montoOperacion}" styleClass="input-full" />
+
+                        <h:commandButton value="Registrar Depósito (+)" action="#{dashboardView.ejecutarDeposito}" styleClass="btn btn-green"
+                                         onclick="marcarEnRojo(false);">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
+                        </h:commandButton>
+
+                        <h:commandButton value="Registrar Retiro (-)" action="#{dashboardView.ejecutarRetiro}" styleClass="btn btn-red"
+                                         onclick="marcarEnRojo(false);">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
+                        </h:commandButton>
+
+                        <h:commandButton value="Ejecutar Transferencia" action="#{dashboardView.ejecutarTransferencia}" styleClass="btn btn-indigo"
+                                         onclick="marcarEnRojo(true);">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
+                        </h:commandButton>
+
+                        <h:commandButton value="Simular 3 Ventanillas Simultáneas" action="#{dashboardView.simularConcurrenciaTresVentanillas}" styleClass="btn btn-purple"
+                                         onclick="marcarEnRojo(false);">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
+                        </h:commandButton>
+
+                        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+                        <h:commandButton value="Desbloquear Cuenta (Superadmin Monster)" action="#{dashboardView.ejecutarDesbloqueo}" styleClass="btn btn-slate">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup" />
+                        </h:commandButton>
+                    </div>
+                </h:form>
+            </div>
         </div>
+    </div>
 
-        <div>
-            <h:form id="formOperaciones">
-                <div class="card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                        <h3 style="margin:0;">Operaciones Transaccionales ACID</h3>
-                        <h:graphicImage value="/images/sullivan.png" width="40" height="40" alt="Monster Pose" />
+    <!-- PESTAÑA 2: CONVERSIÓN DE DIVISAS (FRANKFURTER API v2) -->
+    <div id="tab-divisas" class="tab-panel">
+        <div class="container-single">
+            <h:form id="formDivisas">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Conversión Monetaria en Vivo (Frankfurter API v2)</h3>
+                        <h:panelGroup rendered="#{not empty mashupView.mensajeDivisa}">
+                            <div class="#{mashupView.exitoDivisa ? 'alert-ok' : 'alert-err'}">
+                                #{mashupView.mensajeDivisa}
+                            </div>
+                        </h:panelGroup>
+
+                        <h:outputLabel value="Moneda Origen:" styleClass="lbl" />
+                        <h:selectOneMenu value="#{mashupView.monedaOrigen}" styleClass="input-full">
+                            <f:selectItems value="#{mashupView.monedasDisponibles}" />
+                        </h:selectOneMenu>
+
+                        <h:outputLabel value="Moneda Destino:" styleClass="lbl" />
+                        <h:selectOneMenu value="#{mashupView.monedaDestino}" styleClass="input-full">
+                            <f:selectItems value="#{mashupView.monedasDisponibles}" />
+                        </h:selectOneMenu>
+
+                        <h:outputLabel value="Monto a Convertir:" styleClass="lbl" />
+                        <h:inputText value="#{mashupView.montoConversion}" styleClass="input-full" />
+
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <h:commandButton value="Convertir Divisa" action="#{mashupView.convertirDivisa}" styleClass="btn btn-blue">
+                                <f:ajax execute="@form" render="@form" />
+                            </h:commandButton>
+                            <h:commandButton value="Usar Saldo de Cuenta Actual" action="#{mashupView.usarSaldoCuentaActual}" styleClass="btn btn-slate" style="width:auto;">
+                                <f:ajax execute="@form" render="@form" />
+                            </h:commandButton>
+                        </div>
                     </div>
 
-                    <h:panelGroup rendered="#{not empty dashboardView.mensajeAlerta}">
-                        <div class="#{dashboardView.exitoAlerta ? 'alert-ok' : 'alert-err'}">
-                            #{dashboardView.mensajeAlerta}
-                        </div>
-                    </h:panelGroup>
-
-                    <h:outputLabel value="Cuenta Objetivo / Origen:" styleClass="lbl" />
-                    <h:inputText id="txtCuentaOrigen" value="#{dashboardView.cuentaSeleccionada}" styleClass="input-full" />
-
-                    <h:outputLabel value="Cuenta Destino (para Transferencia):" styleClass="lbl" />
-                    <h:inputText id="txtCuentaDestino" value="#{dashboardView.cuentaDestino}" styleClass="input-full" />
-
-                    <h:outputLabel value="Importe Monetario (USD):" styleClass="lbl" />
-                    <h:inputText id="txtMonto" value="#{dashboardView.montoOperacion}" styleClass="input-full" />
-
-                    <h:commandButton value="Registrar Depósito (+)" action="#{dashboardView.ejecutarDeposito}" styleClass="btn btn-green"
-                                     onclick="marcarEnRojo(false);">
-                        <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
-                    </h:commandButton>
-
-                    <h:commandButton value="Registrar Retiro (-)" action="#{dashboardView.ejecutarRetiro}" styleClass="btn btn-red"
-                                     onclick="marcarEnRojo(false);">
-                        <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
-                    </h:commandButton>
-
-                    <h:commandButton value="Ejecutar Transferencia" action="#{dashboardView.ejecutarTransferencia}" styleClass="btn btn-indigo"
-                                     onclick="marcarEnRojo(true);">
-                        <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
-                    </h:commandButton>
-
-                    <h:commandButton value="Simular 3 Ventanillas Simultáneas" action="#{dashboardView.simularConcurrenciaTresVentanillas}" styleClass="btn btn-purple"
-                                     onclick="marcarEnRojo(false);">
-                        <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
-                    </h:commandButton>
-
-                    <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
-
-                    <h:commandButton value="Desbloquear Cuenta (Superadmin Monster)" action="#{dashboardView.ejecutarDesbloqueo}" styleClass="btn btn-slate">
-                        <f:ajax execute="@form" render="@form :formMashup:panelMashup" />
-                    </h:commandButton>
+                    <div class="card">
+                        <h3>Resultado de Conversión</h3>
+                        <h:panelGroup rendered="#{mashupView.resultadoConversion != null}">
+                            <div class="comprobante-box">
+                                <div><strong>Par de monedas:</strong> #{mashupView.resultadoConversion.origen} → #{mashupView.resultadoConversion.destino}</div>
+                                <div><strong>Monto original:</strong> #{mashupView.resultadoConversion.montoOriginal} #{mashupView.resultadoConversion.origen}</div>
+                                <div><strong>Tasa de cambio:</strong> 1 #{mashupView.resultadoConversion.origen} = #{mashupView.resultadoConversion.tasa} #{mashupView.resultadoConversion.destino}</div>
+                                <div style="font-size:18px; margin-top:6px;"><strong>Total convertido:</strong> #{mashupView.resultadoConversion.montoConvertido} #{mashupView.resultadoConversion.destino}</div>
+                                <div><strong>Fecha referencia:</strong> #{mashupView.resultadoConversion.fecha}</div>
+                                <div><strong>Fuente:</strong> #{mashupView.resultadoConversion.fuente} (caché 5 min)</div>
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{mashupView.resultadoConversion == null}">
+                            <p style="color:#64748b; font-size:13px;">Seleccione monedas e ingrese un monto para consultar la tasa oficial en tiempo real desde Frankfurter API.</p>
+                        </h:panelGroup>
+                    </div>
                 </div>
             </h:form>
         </div>
     </div>
 
+    <!-- PESTAÑA 3: PAGOS CON CÓDIGOS QR (ZXING + ACID) -->
+    <div id="tab-qr" class="tab-panel">
+        <div class="container-single">
+            <h:form id="formQR">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Catálogo de Comercios y Escáner QR</h3>
+                        <h:panelGroup rendered="#{not empty mashupView.mensajeQR}">
+                            <div class="#{mashupView.exitoQR ? 'alert-ok' : 'alert-err'}">
+                                #{mashupView.mensajeQR}
+                            </div>
+                        </h:panelGroup>
+
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                            <h:commandButton value="Supermercado TuMonster (001-0002)" action="#{mashupView.seleccionarComercio('001-0002')}" styleClass="btn btn-sm">
+                                <f:ajax execute="@this" render="@form" />
+                            </h:commandButton>
+                            <h:commandButton value="Cafetería Campus MU (001-0003)" action="#{mashupView.seleccionarComercio('001-0003')}" styleClass="btn btn-sm">
+                                <f:ajax execute="@this" render="@form" />
+                            </h:commandButton>
+                            <h:commandButton value="Librería Monster Norte (002-0001)" action="#{mashupView.seleccionarComercio('002-0001')}" styleClass="btn btn-sm">
+                                <f:ajax execute="@this" render="@form" />
+                            </h:commandButton>
+                        </div>
+
+                        <div class="qr-box">
+                            <img src="#{mashupView.qrDataUri}" alt="Código QR Comercio" width="210" height="210" />
+                            <div style="font-size:11px; color:#475569; margin-top:6px; word-break:break-all;">#{mashupView.payloadQR}</div>
+                        </div>
+
+                        <div style="margin-bottom:10px;">
+                            <button type="button" class="btn btn-blue" onclick="iniciarEscanerQR()">Escanear QR con Cámara</button>
+                            <button type="button" class="btn btn-slate" style="width:auto;" onclick="detenerEscanerQR()">Detener Cámara</button>
+                            <div id="readerQR" style="width:100%; margin-top:8px;"></div>
+                        </div>
+
+                        <h:outputLabel value="Payload QR (manual o escaneado):" styleClass="lbl" />
+                        <div style="display:flex; gap:8px; margin-bottom:10px;">
+                            <h:inputText id="txtPayloadQR" value="#{mashupView.payloadQR}" styleClass="input" style="flex:1;" />
+                            <h:commandButton id="btnValidarQR" value="Validar QR" action="#{mashupView.decodificarPayloadQR}" styleClass="btn btn-blue">
+                                <f:ajax execute="@form" render="@form" />
+                            </h:commandButton>
+                        </div>
+
+                        <h:outputLabel value="Cuenta Origen del Pago:" styleClass="lbl" />
+                        <h:inputText value="#{mashupView.cuentaOrigenQR}" styleClass="input-full" />
+
+                        <h:outputLabel value="Importe a Pagar (USD):" styleClass="lbl" />
+                        <h:inputText value="#{mashupView.montoPagoQR}" styleClass="input-full" />
+
+                        <h:commandButton value="Confirmar y Pagar con QR" action="#{mashupView.ejecutarPagoQR}" styleClass="btn btn-green">
+                            <f:ajax execute="@form" render="@form :formMashup:panelMashup :formExtracto" />
+                        </h:commandButton>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <h3>Comprobante Electrónico de Pago QR</h3>
+                            <h:panelGroup rendered="#{mashupView.ultimoComprobante != null}">
+                                <div class="comprobante-box">
+                                    <div><strong>Nro. Operación:</strong> #{mashupView.ultimoComprobante.numeroOperacion}</div>
+                                    <div><strong>Estado:</strong> #{mashupView.ultimoComprobante.estado}</div>
+                                    <div><strong>Comercio:</strong> #{mashupView.ultimoComprobante.comercio} (RUC #{mashupView.ultimoComprobante.rucComercio})</div>
+                                    <div><strong>Cuenta Origen:</strong> #{mashupView.ultimoComprobante.cuentaOrigen}</div>
+                                    <div><strong>Cuenta Comercio:</strong> #{mashupView.ultimoComprobante.cuentaDestino}</div>
+                                    <div><strong>Monto Pagado:</strong> $ <h:outputText value="#{mashupView.ultimoComprobante.monto}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText> USD</div>
+                                    <div><strong>Saldo Resultante:</strong> $ <h:outputText value="#{mashupView.ultimoComprobante.saldoResultante}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText> USD</div>
+                                    <div><strong>Fecha:</strong> #{mashupView.ultimoComprobante.fechaHora}</div>
+                                </div>
+                                <div style="margin-top:10px;">
+                                    <button type="button" class="btn btn-slate" style="width:auto;" onclick="window.print()">Imprimir Comprobante</button>
+                                </div>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{mashupView.ultimoComprobante == null}">
+                                <p style="color:#64748b; font-size:13px;">Aún no se han ejecutado pagos QR en esta sesión.</p>
+                            </h:panelGroup>
+                        </div>
+
+                        <div class="card">
+                            <h3>Historial de Pagos QR</h3>
+                            <h:dataTable value="#{mashupView.historialPagosQR}" var="p" styleClass="bank-table">
+                                <h:column>
+                                    <f:facet name="header">Operación</f:facet>
+                                    #{p.numeroOperacion}
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Comercio</f:facet>
+                                    #{p.comercio}
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Monto</f:facet>
+                                    $ <h:outputText value="#{p.monto}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
+                                </h:column>
+                                <h:column>
+                                    <f:facet name="header">Fecha</f:facet>
+                                    #{p.fechaHora}
+                                </h:column>
+                            </h:dataTable>
+                        </div>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 4: LOCALIZADOR DE AGENCIAS Y MEJOR RUTA (LEAFLET + OSM + OSRM) -->
+    <div id="tab-agencias" class="tab-panel">
+        <div class="container-single">
+            <div class="grid-map">
+                <div class="card">
+                    <h3>Localizador de Agencias y Mejor Ruta</h3>
+                    <div id="estadoUbicacion" style="font-size:12px; color:#334155; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
+                        Fije su punto de origen con GPS, clic en el mapa o usando un punto rápido.
+                    </div>
+
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                        <button type="button" id="btnUbicacion" class="btn btn-blue">Usar Mi GPS</button>
+                        <button type="button" class="btn btn-sm" onclick="fijarOrigenPreset(-0.31450, -78.44260, 'Campus ESPE Sangolquí')">ESPE</button>
+                        <button type="button" class="btn btn-sm" onclick="fijarOrigenPreset(-0.18065, -78.48460, 'Parque La Carolina')">La Carolina</button>
+                        <button type="button" class="btn btn-sm" onclick="fijarOrigenPreset(-0.22016, -78.51233, 'Centro Histórico Quito')">Centro</button>
+                    </div>
+
+                    <label class="lbl">Agencia EurekaBank Destino:</label>
+                    <select id="selAgencia" class="input-full" onchange="mostrarDetalleAgencia()">
+                        <option value="">-- Seleccione una agencia --</option>
+                    </select>
+
+                    <div id="detalleAgencia" style="display:none; font-size:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:10px;"></div>
+
+                    <label class="lbl">Criterio de Mejor Ruta:</label>
+                    <select id="selCriterio" class="input-full" onchange="recalcularCriterio()">
+                        <option value="tiempo">Más rápida (menor tiempo)</option>
+                        <option value="distancia">Más corta (menor distancia)</option>
+                        <option value="equilibrada">Equilibrada (tiempo + distancia)</option>
+                    </select>
+
+                    <button type="button" class="btn btn-green" onclick="calcularRutasOSRM()">Calcular Rutas (OSRM)</button>
+
+                    <div id="resultadosRutas" style="margin-top:10px;"></div>
+                    <div id="instruccionesRuta" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Mapa Interactivo (OpenStreetMap + OSRM)</h3>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="text/javascript">
+    //<![CDATA[
         function marcarEnRojo(esTransferencia) {
             try {
                 var ctaOrigInput = document.getElementById('formOperaciones:txtCuentaOrigen');
                 var ctaDestInput = document.getElementById('formOperaciones:txtCuentaDestino');
                 var orig = ctaOrigInput ? ctaOrigInput.value.trim() : '';
-                var dest = (esTransferencia &amp;&amp; ctaDestInput) ? ctaDestInput.value.trim() : '';
+                var dest = (esTransferencia && ctaDestInput) ? ctaDestInput.value.trim() : '';
 
                 var selVent = document.getElementById('topForm:selVentanilla');
                 var vNum = selVent ? selVent.value : '1';
@@ -261,9 +519,9 @@
                     var tds = r.querySelectorAll('td');
                     if (tds.length >= 6) {
                         var ctaVal = tds[0].innerText.trim();
-                        if (ctaVal === orig || (dest &amp;&amp; ctaVal === dest)) {
+                        if (ctaVal === orig || (dest && ctaVal === dest)) {
                             var cellMashup = tds[5];
-                            cellMashup.innerHTML = '&lt;span class="badge-rojo pulse-rojo"&gt;● ROJO (OCUPADA V' + vNum + ')&lt;/span&gt;';
+                            cellMashup.innerHTML = '<span class="badge-rojo pulse-rojo">● ROJO (OCUPADA V' + vNum + ')</span>';
                         }
                     }
                 });
@@ -272,12 +530,267 @@
             }
         }
 
+        var ajaxEnCurso = false;
+        if (typeof faces !== 'undefined' && faces.ajax && faces.ajax.addOnEvent) {
+            faces.ajax.addOnEvent(function (data) {
+                var src = data.source;
+                if (src && src.id === 'formMashup:btnPollMashup') {
+                    ajaxEnCurso = (data.status === 'begin');
+                    return;
+                }
+                if (data.status === 'begin') {
+                    ajaxEnCurso = true;
+                    if (src && src.classList) src.classList.add('btn-loading');
+                } else if (data.status === 'complete' || data.status === 'success') {
+                    ajaxEnCurso = false;
+                    if (src && src.classList) src.classList.remove('btn-loading');
+                }
+            });
+        }
+
         setInterval(function () {
+            var tabBanca = document.getElementById('tab-banca');
+            if (!tabBanca || !tabBanca.classList.contains('active') || ajaxEnCurso) {
+                return;
+            }
             var btn = document.getElementById('formMashup:btnPollMashup');
             if (btn) {
                 btn.click();
             }
-        }, 1200);
+        }, 2500);
+
+        function cambiarTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(function (el) { el.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(function (el) { el.classList.remove('active'); });
+            var target = document.getElementById(tabId);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'tab-agencias') {
+                inicializarMapa();
+                setTimeout(function () { if (mapaAgencias) mapaAgencias.invalidateSize(); }, 180);
+            }
+        }
+
+        var qrScanner = null;
+        function iniciarEscanerQR() {
+            if (typeof Html5Qrcode === 'undefined') {
+                alert('Librería html5-qrcode no disponible.');
+                return;
+            }
+            if (qrScanner) return;
+            qrScanner = new Html5Qrcode("readerQR");
+            qrScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                function (decodedText) {
+                    var input = document.getElementById('formQR:txtPayloadQR');
+                    if (input) input.value = decodedText;
+                    detenerEscanerQR();
+                    var btnVal = document.getElementById('formQR:btnValidarQR');
+                    if (btnVal) btnVal.click();
+                },
+                function () {}
+            ).catch(function (err) {
+                alert("No se pudo iniciar la cámara: " + err);
+                qrScanner = null;
+            });
+        }
+
+        function detenerEscanerQR() {
+            if (qrScanner) {
+                qrScanner.stop().then(function () {
+                    qrScanner.clear();
+                    qrScanner = null;
+                }).catch(function () { qrScanner = null; });
+            }
+        }
+
+        var AGENCIAS_DATA = #{mashupView.agenciasJson};
+        var mapaAgencias = null;
+        var ubicacionOrigen = null;
+        var marcadorOrigen = null;
+        var marcadorAgencia = null;
+        var capasRutas = [];
+        var rutasOSRM = [];
+
+        function inicializarMapa() {
+            if (mapaAgencias) return;
+            mapaAgencias = L.map('map').setView([-0.220164, -78.485280], 11);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(mapaAgencias);
+
+            var sel = document.getElementById('selAgencia');
+            AGENCIAS_DATA.forEach(function (a) {
+                var opt = document.createElement('option');
+                opt.value = a.idAgencia;
+                opt.textContent = a.nombre + ' - ' + a.ciudad;
+                sel.appendChild(opt);
+
+                var mk = L.circleMarker([Number(a.latitud), Number(a.longitud)], {
+                    radius: 8, color: '#0f172a', weight: 2, fillColor: '#16a34a', fillOpacity: 0.9
+                }).addTo(mapaAgencias);
+                mk.bindPopup('<b>' + a.nombre + '</b><br>' + a.direccion);
+                mk.on('click', function () {
+                    sel.value = String(a.idAgencia);
+                    mostrarDetalleAgencia();
+                });
+            });
+
+            mapaAgencias.on('click', function (e) {
+                fijarOrigenPreset(e.latlng.lat, e.latlng.lng, 'Ubicación en mapa');
+            });
+
+            var btnGps = document.getElementById('btnUbicacion');
+            if (btnGps) {
+                btnGps.addEventListener('click', function () {
+                    if (!navigator.geolocation) {
+                        document.getElementById('estadoUbicacion').textContent = 'Geolocalización no soportada.';
+                        return;
+                    }
+                    document.getElementById('estadoUbicacion').textContent = 'Obteniendo ubicación GPS...';
+                    navigator.geolocation.getCurrentPosition(
+                        function (pos) {
+                            fijarOrigenPreset(pos.coords.latitude, pos.coords.longitude, 'Mi ubicación GPS');
+                        },
+                        function () {
+                            document.getElementById('estadoUbicacion').textContent = 'No se obtuvo GPS. Haga clic en el mapa o elija un punto rápido.';
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                    );
+                });
+            }
+        }
+
+        function fijarOrigenPreset(lat, lng, label) {
+            inicializarMapa();
+            ubicacionOrigen = [Number(lat), Number(lng)];
+            if (marcadorOrigen) mapaAgencias.removeLayer(marcadorOrigen);
+            marcadorOrigen = L.marker(ubicacionOrigen).addTo(mapaAgencias)
+                .bindPopup('<b>' + label + '</b>').openPopup();
+            mapaAgencias.setView(ubicacionOrigen, 13);
+            document.getElementById('estadoUbicacion').textContent = label + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')';
+        }
+
+        function mostrarDetalleAgencia() {
+            var id = document.getElementById('selAgencia').value;
+            var ag = AGENCIAS_DATA.find(function (a) { return String(a.idAgencia) === id; });
+            var box = document.getElementById('detalleAgencia');
+            if (!ag) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            box.innerHTML = '<strong>' + ag.nombre + '</strong> (' + ag.codigo + ')<br>' +
+                ag.direccion + ', ' + ag.ciudad + '<br>' +
+                '<strong>Tel:</strong> ' + ag.telefono + ' | <strong>Horario:</strong> ' + ag.horario + '<br>' +
+                '<strong>Servicios:</strong> ' + ag.servicios;
+            if (marcadorAgencia) mapaAgencias.removeLayer(marcadorAgencia);
+            marcadorAgencia = L.marker([Number(ag.latitud), Number(ag.longitud)]).addTo(mapaAgencias)
+                .bindPopup('<b>' + ag.nombre + '</b>').openPopup();
+            mapaAgencias.setView([Number(ag.latitud), Number(ag.longitud)], 14);
+        }
+
+        async function calcularRutasOSRM() {
+            if (!ubicacionOrigen) {
+                document.getElementById('estadoUbicacion').textContent = 'Primero fije su ubicación origen (GPS, preset o clic en mapa).';
+                return;
+            }
+            var id = document.getElementById('selAgencia').value;
+            var ag = AGENCIAS_DATA.find(function (a) { return String(a.idAgencia) === id; });
+            if (!ag) {
+                document.getElementById('estadoUbicacion').textContent = 'Seleccione una agencia destino.';
+                return;
+            }
+            var url = 'https://router.project-osrm.org/route/v1/driving/' +
+                ubicacionOrigen[1] + ',' + ubicacionOrigen[0] + ';' +
+                ag.longitud + ',' + ag.latitud +
+                '?alternatives=true&overview=full&geometries=geojson&steps=true';
+            var cont = document.getElementById('resultadosRutas');
+            cont.textContent = 'Calculando rutas en OSRM...';
+            try {
+                var resp = await fetch(url);
+                var data = await resp.json();
+                if (data.code !== 'Ok' || !data.routes || data.routes.length === 0) {
+                    cont.textContent = 'No se encontraron rutas disponibles.';
+                    return;
+                }
+                rutasOSRM = data.routes;
+                renderizarRutasOSRM();
+            } catch (err) {
+                cont.textContent = 'Error consultando OSRM: ' + err;
+            }
+        }
+
+        function renderizarRutasOSRM() {
+            var cont = document.getElementById('resultadosRutas');
+            cont.innerHTML = '';
+            rutasOSRM.forEach(function (r, idx) {
+                var div = document.createElement('div');
+                div.className = 'ruta-card';
+                div.dataset.idx = String(idx);
+                div.innerHTML = '<strong>Ruta ' + (idx + 1) + '</strong> — ' +
+                    (r.distance / 1000).toFixed(2) + ' km | ' + Math.max(1, Math.round(r.duration / 60)) + ' min ' +
+                    '<button type="button" class="btn btn-sm" style="float:right;" onclick="seleccionarRuta(' + idx + ')">Ver</button>';
+                cont.appendChild(div);
+            });
+            recalcularCriterio();
+        }
+
+        function recalcularCriterio() {
+            if (rutasOSRM.length === 0) return;
+            var crit = document.getElementById('selCriterio').value;
+            var mejorIdx = 0;
+            if (crit === 'equilibrada') {
+                var maxD = Math.max.apply(null, rutasOSRM.map(function (r) { return r.distance || 1; }));
+                var maxT = Math.max.apply(null, rutasOSRM.map(function (r) { return r.duration || 1; }));
+                var best = Infinity;
+                rutasOSRM.forEach(function (r, i) {
+                    var sc = (r.distance / maxD) * 0.5 + (r.duration / maxT) * 0.5;
+                    if (sc < best) { best = sc; mejorIdx = i; }
+                });
+            } else {
+                rutasOSRM.forEach(function (r, i) {
+                    var val = crit === 'tiempo' ? r.duration : r.distance;
+                    var bestVal = crit === 'tiempo' ? rutasOSRM[mejorIdx].duration : rutasOSRM[mejorIdx].distance;
+                    if (val < bestVal) mejorIdx = i;
+                });
+            }
+            seleccionarRuta(mejorIdx);
+        }
+
+        function seleccionarRuta(idx) {
+            capasRutas.forEach(function (c) { mapaAgencias.removeLayer(c); });
+            capasRutas = [];
+            rutasOSRM.forEach(function (r, i) {
+                if (i !== idx) {
+                    capasRutas.push(L.geoJSON(r.geometry, {
+                        style: { color: '#94a3b8', weight: 4, opacity: 0.6, dashArray: '6 6' }
+                    }).addTo(mapaAgencias));
+                }
+            });
+            var principal = L.geoJSON(rutasOSRM[idx].geometry, {
+                style: { color: '#2563eb', weight: 6, opacity: 0.9 }
+            }).addTo(mapaAgencias);
+            capasRutas.push(principal);
+            mapaAgencias.fitBounds(principal.getBounds(), { padding: [30, 30] });
+
+            document.querySelectorAll('#resultadosRutas .ruta-card').forEach(function (c) {
+                c.classList.toggle('ruta-activa', c.dataset.idx === String(idx));
+            });
+
+            var inst = document.getElementById('instruccionesRuta');
+            inst.innerHTML = '<strong>Instrucciones paso a paso:</strong>';
+            var ol = document.createElement('ol');
+            ol.className = 'instrucciones-lista';
+            (rutasOSRM[idx].legs || []).forEach(function (leg) {
+                (leg.steps || []).forEach(function (st) {
+                    var li = document.createElement('li');
+                    var via = st.name && st.name.trim() !== '' ? st.name : 'Continuar por la vía';
+                    li.textContent = (st.maneuver ? st.maneuver.type : 'avanzar') + ' — ' + via + ' (' + (st.distance / 1000).toFixed(2) + ' km)';
+                    ol.appendChild(li);
+                });
+            });
+            inst.appendChild(ol);
+        }
+    //]]>
     </script>
 </h:body>
 </html>

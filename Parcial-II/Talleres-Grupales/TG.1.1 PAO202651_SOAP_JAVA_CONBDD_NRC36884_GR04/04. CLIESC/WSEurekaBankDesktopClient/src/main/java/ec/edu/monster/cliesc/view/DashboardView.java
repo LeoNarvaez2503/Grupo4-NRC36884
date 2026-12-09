@@ -126,6 +126,48 @@ public class DashboardView extends javax.swing.JFrame {
 
         // Cargar cuentas iniciales
         refrescarMashupAsync(true);
+
+        aplicarEstiloModerno();
+
+        // Integrar pestañas Mashup (Divisas, Pagos QR, Agencias y Rutas) sin alterar initComponents()
+        java.awt.Container originalContent = getContentPane();
+        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+        tabs.setFont(new Font("SansSerif", Font.BOLD, 13));
+        tabs.setBackground(new Color(248, 250, 252));
+        tabs.addTab("Banca & Semáforo", originalContent);
+        tabs.addTab("Conversión de Divisas", new ec.edu.monster.cliesc.mashup.ConversionDivisasPanel());
+        tabs.addTab("Pagos con QR", new ec.edu.monster.cliesc.mashup.PagoQRPanel(controlador, () -> refrescarMashupAsync(false)));
+        tabs.addTab("Agencias y Rutas", new ec.edu.monster.cliesc.mashup.AgenciasMapaPanel());
+        setContentPane(tabs);
+    }
+
+    private void aplicarEstiloModerno() {
+        estilizarBoton(btnDeposito, new Color(5, 150, 105), Color.WHITE);
+        estilizarBoton(btnRetiro, new Color(225, 29, 72), Color.WHITE);
+        estilizarBoton(btnTransferir, new Color(37, 99, 235), Color.WHITE);
+        estilizarBoton(btnSimular3, new Color(79, 70, 229), Color.WHITE);
+        if (btnDesbloquear.getText() == null || btnDesbloquear.getText().isBlank()) {
+            btnDesbloquear.setText("Desbloquear Cuenta (Monster)");
+        }
+        estilizarBoton(btnDesbloquear, new Color(51, 65, 85), Color.WHITE);
+        estilizarBoton(btnBuscar, new Color(37, 99, 235), Color.WHITE);
+        estilizarBoton(btnVerTodas, new Color(71, 85, 105), Color.WHITE);
+        estilizarBoton(btnCerrarSesion, new Color(51, 65, 85), Color.WHITE);
+        btnCerrarSesion.setPreferredSize(new java.awt.Dimension(135, 34));
+        btnCerrarSesion.setMinimumSize(new java.awt.Dimension(135, 34));
+
+        for (JTable t : new JTable[]{tablaCuentas, tablaMovimientos}) {
+            t.setRowHeight(30);
+            t.setShowGrid(false);
+            t.setIntercellSpacing(new java.awt.Dimension(0, 1));
+            t.getTableHeader().setBackground(new Color(241, 245, 249));
+            t.getTableHeader().setForeground(new Color(15, 23, 42));
+            t.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        }
+    }
+
+    private void estilizarBoton(javax.swing.JButton btn, Color bg, Color fg) {
+        ec.edu.monster.cliesc.mashup.ButtonFx.aplicar(btn, bg, fg);
     }
 
     private void cargarSucursalesAsync() {

@@ -58,26 +58,19 @@ public class GestorConcurrencia {
         String responsable = (usuario == null || usuario.isBlank()) ? "Cajero" : usuario.trim();
         int nroVentanilla = ventanilla <= 0 ? 1 : ventanilla;
 
-        InfoBloqueo actual = obtenerInfoBloqueo(key);
-        if (ROJO.equalsIgnoreCase(actual.getEstado())) {
+        InfoBloqueo prevMem = bloqueosMemoria.get(key);
+        if (prevMem != null && ROJO.equalsIgnoreCase(prevMem.getEstado())) {
             return false;
         }
-
-        String sql = "INSERT INTO control_mashup (numero_cuenta, estado_mashup, ventanilla, bloqueado_por, actualizado_en) "
-                + "VALUES (?, 'ROJO', ?, ?, CURRENT_TIMESTAMP) "
-                + "ON DUPLICATE KEY UPDATE "
-                + "estado_mashup = IF(estado_mashup = 'VERDE', 'ROJO', estado_mashup), "
-                + "ventanilla = IF(estado_mashup = 'ROJO', VALUES(ventanilla), ventanilla), "
-                + "bloqueado_por = IF(estado_mashup = 'ROJO', VALUES(bloqueado_por), bloqueado_por), "
-                + "actualizado_en = CURRENT_TIMESTAMP";
 
         try (Connection con = ConexionDB.getConexion()) {
             con.setAutoCommit(false);
             try (PreparedStatement psSel = con.prepareStatement(
-                    "SELECT estado_mashup FROM control_mashup WHERE numero_cuenta = ? FOR UPDATE")) {
+                    "SELECT estado_mashup, ventanilla, bloqueado_por FROM control_mashup WHERE numero_cuenta = ? FOR UPDATE")) {
                 psSel.setString(1, key);
                 try (ResultSet rs = psSel.executeQuery()) {
                     if (rs.next() && ROJO.equalsIgnoreCase(rs.getString("estado_mashup"))) {
+                        bloqueosMemoria.put(key, new InfoBloqueo(ROJO, rs.getInt("ventanilla"), rs.getString("bloqueado_por")));
                         con.rollback();
                         return false;
                     }

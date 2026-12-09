@@ -134,7 +134,7 @@ public class EurekaBankService implements Serializable {
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(config.getEndpointUrl() + ruta))
                     .header("Accept", "application/json")
-                    .timeout(Duration.ofSeconds(15))
+                    .timeout(Duration.ofSeconds(45))
                     .GET()
                     .build();
             return client().send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -153,7 +153,7 @@ public class EurekaBankService implements Serializable {
                     .uri(URI.create(config.getEndpointUrl() + ruta))
                     .header("Content-Type", "application/json; charset=UTF-8")
                     .header("Accept", "application/json")
-                    .timeout(Duration.ofSeconds(15))
+                    .timeout(Duration.ofSeconds(45))
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
                     .build();
             HttpResponse<String> resp = client().send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

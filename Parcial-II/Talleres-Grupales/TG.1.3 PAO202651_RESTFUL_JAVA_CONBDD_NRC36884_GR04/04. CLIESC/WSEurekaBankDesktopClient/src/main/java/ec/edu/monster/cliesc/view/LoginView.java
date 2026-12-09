@@ -27,8 +27,88 @@ public class LoginView extends javax.swing.JFrame {
         this.controlador = controlador;
         initComponents();
         cargarImagenSulley();
+        aplicarDisenoModerno("REST");
         setLocationRelativeTo(null);
         getRootPane().setDefaultButton(btnIngresar);
+    }
+
+    private void aplicarDisenoModerno(String protocolo) {
+        java.awt.Color navy = new java.awt.Color(15, 23, 42);
+        java.awt.Color blue = new java.awt.Color(37, 99, 235);
+        java.awt.Color sky = new java.awt.Color(56, 189, 248);
+        java.awt.Color slateText = new java.awt.Color(51, 65, 85);
+
+        javax.swing.JPanel root = new javax.swing.JPanel(new java.awt.BorderLayout());
+        root.setBackground(java.awt.Color.WHITE);
+
+        // Cabecera centrada estilo fintech
+        javax.swing.JPanel header = new javax.swing.JPanel();
+        header.setLayout(new javax.swing.BoxLayout(header, javax.swing.BoxLayout.Y_AXIS));
+        header.setBackground(navy);
+        header.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 3, 0, blue),
+                javax.swing.BorderFactory.createEmptyBorder(22, 24, 20, 24)));
+
+        lblLogo.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        lblTitulo.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        lblTitulo.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 22));
+        lblTitulo.setForeground(sky);
+        lblSubtitulo.setAlignmentX(java.awt.Component.CENTER_ALIGNMENT);
+        lblSubtitulo.setFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 12));
+        lblSubtitulo.setForeground(new java.awt.Color(148, 163, 184));
+        lblSubtitulo.setText("Acceso Seguro · Ventanilla " + protocolo + " (GR04)");
+
+        header.add(lblLogo);
+        header.add(javax.swing.Box.createVerticalStrut(10));
+        header.add(lblTitulo);
+        header.add(javax.swing.Box.createVerticalStrut(4));
+        header.add(lblSubtitulo);
+
+        // Formulario 100% simétrico
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        form.setBackground(java.awt.Color.WHITE);
+        form.setBorder(javax.swing.BorderFactory.createEmptyBorder(22, 36, 22, 36));
+
+        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.weightx = 1.0;
+        gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gbc.anchor = java.awt.GridBagConstraints.WEST;
+
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{jLabelUsuario, jLabelClave, jLabelVentanilla}) {
+            l.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 13));
+            l.setForeground(slateText);
+        }
+
+        txtUsuario.setPreferredSize(new java.awt.Dimension(0, 38));
+        txtClave.setPreferredSize(new java.awt.Dimension(0, 38));
+        cmbVentanilla.setPreferredSize(new java.awt.Dimension(0, 38));
+
+        btnIngresar.setText("INGRESAR AL SISTEMA");
+        ec.edu.monster.cliesc.mashup.ButtonFx.aplicar(btnIngresar, blue, java.awt.Color.WHITE);
+        btnIngresar.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
+        btnIngresar.setPreferredSize(new java.awt.Dimension(0, 42));
+
+        lblEstado.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblEstado.setFont(new java.awt.Font("SansSerif", java.awt.Font.ITALIC, 12));
+        lblEstado.setForeground(new java.awt.Color(100, 116, 139));
+
+        int y = 0;
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 5, 0); form.add(jLabelUsuario, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 14, 0); form.add(txtUsuario, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 5, 0); form.add(jLabelClave, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 14, 0); form.add(txtClave, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 5, 0); form.add(jLabelVentanilla, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 20, 0); form.add(cmbVentanilla, gbc);
+        gbc.gridy = y++; gbc.insets = new java.awt.Insets(0, 0, 12, 0); form.add(btnIngresar, gbc);
+        gbc.gridy = y;   gbc.insets = new java.awt.Insets(0, 0, 0, 0); form.add(lblEstado, gbc);
+
+        root.add(header, java.awt.BorderLayout.NORTH);
+        root.add(form, java.awt.BorderLayout.CENTER);
+        setContentPane(root);
+        setTitle("EurekaBank " + protocolo + " - Acceso Seguro");
+        setSize(440, 560);
+        setResizable(false);
     }
 
     private void cargarImagenSulley() {

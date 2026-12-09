@@ -32,11 +32,11 @@ public class TransaccionService {
     private final GestorConcurrencia gestorConcurrencia = GestorConcurrencia.getInstancia();
 
     private long obtenerLatenciaBloqueoMs() {
-        String val = System.getProperty("eurekabank.lock.delay.ms", "3500");
+        String val = System.getProperty("eurekabank.lock.delay.ms", "1800");
         try {
             return Math.max(0L, Long.parseLong(val));
         } catch (NumberFormatException e) {
-            return 3500L;
+            return 1800L;
         }
     }
 
