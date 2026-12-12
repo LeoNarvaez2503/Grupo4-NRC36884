@@ -1,0 +1,21 @@
+@startuml
+title Arquitectura Distribuida - TG.1.2 (SOAP DotNet)
+node "Canales Cliente" {
+  [CLICON] as CLICON
+  [CLIESC] as CLIESC
+  [CLIWEB] as CLIWEB
+  [CLIMOV] as CLIMOV
+}
+node "Servidor DotNet" {
+  [EurekaBankSoapController\n/EurekaBankWS.svc (:5120 CoreWCF)] as SRV
+  [EurekaBankBddModel + ConcurrenciaMashupModel] as CORE
+}
+database "SQL Server 2022 (eurekabank_db)" as DB
+CLICON --> SRV : SOAP/XML
+CLIESC --> SRV : SOAP/XML
+CLIWEB --> SRV : SOAP/XML
+CLIMOV --> SRV : SOAP/XML
+SRV --> CORE
+CORE --> DB : SELECT ... WITH (UPDLOCK, ROWLOCK)
+
+@enduml

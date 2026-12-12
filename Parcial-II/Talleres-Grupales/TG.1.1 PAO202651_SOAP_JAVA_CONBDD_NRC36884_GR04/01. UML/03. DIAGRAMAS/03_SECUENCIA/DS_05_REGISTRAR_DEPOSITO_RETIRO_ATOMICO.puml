@@ -1,0 +1,20 @@
+@startuml
+title Deposito/Retiro Atomico - TG.1.1
+actor Cajero
+participant AppControlador
+participant EurekaBankWS
+participant TransaccionService
+participant GestorConcurrencia
+database "MySQL 8 (eurekabank_db)" as DB
+Cajero -> AppControlador : depositar / retirar
+AppControlador -> EurekaBankWS : solicitud SOAP/XML
+EurekaBankWS -> TransaccionService : procesar operacion
+TransaccionService -> GestorConcurrencia : bloquearCuenta (ROJO)
+GestorConcurrencia -> DB : persistir control_mashup = ROJO
+TransaccionService -> DB : BEGIN TX + SELECT ... FOR UPDATE
+TransaccionService -> DB : UPDATE cuenta + INSERT movimiento + COMMIT
+TransaccionService -> GestorConcurrencia : liberarCuenta (VERDE)
+TransaccionService --> EurekaBankWS : Operacion OK
+EurekaBankWS --> AppControlador : respuesta SOAP/XML
+AppControlador --> Cajero : comprobante + semaforo VERDE
+@enduml

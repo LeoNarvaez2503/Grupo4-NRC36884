@@ -1,0 +1,10 @@
+@startuml
+title Modelo de Clases Servidor - TG.1.4 (REST .NET 10)
+class EurekaBankRestController
+class EurekaBankBddModel
+class ConcurrenciaMashupModel
+class EstadoServidorView
+EurekaBankRestController --> EurekaBankBddModel
+EurekaBankBddModel ..> ConcurrenciaMashupModel
+EstadoServidorView ..> EurekaBankBddModel
+@enduml

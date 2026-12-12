@@ -1,0 +1,25 @@
+@startuml
+title Modelo de Clases Servidor - TG.1.3 (REST Java)
+class EurekaBankResource
+class OperacionesController
+class SeguridadService
+class TransaccionService
+class EmpleadoDAO
+class CuentaDAO
+class MovimientoDAO
+class SucursalDAO
+class GestorConcurrencia
+class SeguridadUtil
+class ConexionDB
+EurekaBankResource --> OperacionesController
+OperacionesController --> SeguridadService
+OperacionesController --> TransaccionService
+SeguridadService --> EmpleadoDAO
+TransaccionService --> CuentaDAO
+TransaccionService --> MovimientoDAO
+TransaccionService --> SucursalDAO
+TransaccionService --> GestorConcurrencia
+EmpleadoDAO ..> SeguridadUtil
+CuentaDAO ..> ConexionDB
+TransaccionService ..> ConexionDB
+@enduml

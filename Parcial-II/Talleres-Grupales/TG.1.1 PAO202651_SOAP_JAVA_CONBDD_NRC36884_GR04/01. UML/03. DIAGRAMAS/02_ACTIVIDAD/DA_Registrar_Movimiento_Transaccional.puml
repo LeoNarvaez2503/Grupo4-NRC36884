@@ -1,0 +1,21 @@
+@startuml
+title Actividad: Deposito/Retiro Transaccional ACID - TG.1.1
+start
+:Validar numeroCuenta y monto > 0;
+:Intentar bloqueo en GestorConcurrencia (ROJO);
+if (Candado adquirido?) then (Si)
+  :Iniciar transaccion READ_COMMITTED;
+  :Ejecutar SELECT ... FOR UPDATE;
+  if (Cuenta Activa y saldo suficiente?) then (Si)
+    :UPDATE cuenta SET saldo = nuevoSaldo;
+    :INSERT INTO movimiento;
+    :COMMIT;
+  else (No)
+    :ROLLBACK;
+  endif
+  :Liberar semaforo a VERDE (finally);
+else (No)
+  :Rechazar con CONCURRENCIA_BLOQUEADA;
+endif
+stop
+@enduml

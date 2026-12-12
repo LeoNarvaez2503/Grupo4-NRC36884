@@ -1,0 +1,53 @@
+@startuml
+left to right direction
+title Casos de Uso General - EurekaBank TG.1.4 (REST DotNet)
+actor "Cajero (Ventanilla)" as Cajero
+actor "Gerente de Sucursal" as Gerente
+actor "Superadmin Monster" as Monster
+actor "Cliente Titular" as Cliente
+
+rectangle "Sistema EurekaBank (REST/JSON)" {
+  usecase "Configurar Endpoint Servidor" as UC_CFG
+  usecase "Autenticar Usuario (BCrypt)" as UC_AUTH
+  usecase "Cerrar Sesion" as UC_LOGOUT
+  usecase "Listar Sucursales" as UC_SUC
+  usecase "Obtener Cuentas por Sucursal" as UC_CTAS
+  usecase "Consultar Cuentas por DNI" as UC_DNI
+  usecase "Obtener Extracto de Movimientos" as UC_MOV
+  usecase "Realizar Deposito" as UC_DEP
+  usecase "Realizar Retiro" as UC_RET
+  usecase "Realizar Transferencia Atomica" as UC_TRF
+  usecase "Validar Saldo y Bloqueo Pesimista" as UC_VAL
+  usecase "Consultar Estado Semaforo MashUp" as UC_MASH
+  usecase "Bloquear Cuenta Manual (ROJO)" as UC_BLOQ
+  usecase "Desbloquear Cuenta (VERDE)" as UC_DESB
+
+}
+
+Cajero --> UC_CFG
+Cajero --> UC_AUTH
+Cajero --> UC_LOGOUT
+Cajero --> UC_SUC
+Cajero --> UC_CTAS
+Cajero --> UC_DNI
+Cajero --> UC_MOV
+Cajero --> UC_DEP
+Cajero --> UC_RET
+Cajero --> UC_TRF
+Cajero --> UC_MASH
+Gerente --> UC_AUTH
+Gerente --> UC_CTAS
+Gerente --> UC_MOV
+Gerente --> UC_DESB
+Monster --> UC_AUTH
+Monster --> UC_BLOQ
+Monster --> UC_DESB
+Cliente --> UC_DNI
+Cliente --> UC_MOV
+
+
+UC_DEP ..> UC_VAL : <<include>>
+UC_RET ..> UC_VAL : <<include>>
+UC_TRF ..> UC_VAL : <<include>>
+UC_VAL ..> UC_MASH : <<include>>
+@enduml

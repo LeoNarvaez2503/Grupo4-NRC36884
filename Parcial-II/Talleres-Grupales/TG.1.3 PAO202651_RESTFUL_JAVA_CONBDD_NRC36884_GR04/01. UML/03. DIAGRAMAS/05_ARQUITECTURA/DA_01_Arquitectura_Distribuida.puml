@@ -1,0 +1,29 @@
+@startuml
+title Arquitectura Distribuida - TG.1.3 (REST Java)
+node "Canales Cliente" {
+  [CLICON] as CLICON
+  [CLIESC] as CLIESC
+  [CLIWEB] as CLIWEB
+  [CLIMOV] as CLIMOV
+}
+node "Servidor Java" {
+  [EurekaBankResource\n/WS_EurekaBank_Java_REST/api (:8080)] as SRV
+  [TransaccionService + GestorConcurrencia] as CORE
+}
+database "MySQL 8 (eurekabank_db)" as DB
+CLICON --> SRV : REST/JSON
+CLIESC --> SRV : REST/JSON
+CLIWEB --> SRV : REST/JSON
+CLIMOV --> SRV : REST/JSON
+SRV --> CORE
+CORE --> DB : SELECT ... FOR UPDATE
+component "Frankfurter API v2\n(Divisas HTTPS)" as FRANK
+component "OSRM Routing API\n(Rutas HTTPS)" as OSRM
+component "ZXing QR Engine" as ZXING
+CLIESC --> FRANK
+CLIWEB --> FRANK
+CLIESC --> OSRM
+CLIMOV --> OSRM
+CLIESC --> ZXING
+CLIWEB --> ZXING
+@enduml

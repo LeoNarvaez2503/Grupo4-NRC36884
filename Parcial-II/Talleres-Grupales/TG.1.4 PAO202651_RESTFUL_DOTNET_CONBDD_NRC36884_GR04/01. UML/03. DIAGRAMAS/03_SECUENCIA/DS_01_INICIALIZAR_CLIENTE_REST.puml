@@ -1,0 +1,13 @@
+@startuml
+title DS_01_INICIALIZAR_CLIENTE_REST - TG.1.4
+actor Operador
+participant ClienteApp
+participant ConfiguracionServidor
+participant EurekaBankRestController
+Operador -> ClienteApp : iniciar aplicacion
+ClienteApp -> ConfiguracionServidor : leer servidor.properties
+ConfiguracionServidor --> ClienteApp : endpoint /api/* (:5140 ASP.NET Core)
+ClienteApp -> EurekaBankRestController : listarSucursales (REST/JSON)
+EurekaBankRestController --> ClienteApp : lista sucursales
+ClienteApp --> Operador : mostrar LoginView
+@enduml

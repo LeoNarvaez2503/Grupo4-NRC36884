@@ -1,0 +1,14 @@
+@startuml
+title Actividad: Autenticacion BCrypt - TG.1.3
+start
+:Cliente ingresa usuario y clave;
+:Enviar peticion REST/JSON a EurekaBankResource;
+:Consultar tabla empleado en MySQL 8 (eurekabank_db);
+if (Empleado existe y hash BCrypt coincide?) then (Si)
+  :Retornar sesion (rol, idSucursal, ventanilla, token);
+  :Abrir Dashboard y habilitar ventanilla;
+else (No)
+  :Retornar error de autenticacion;
+endif
+stop
+@enduml

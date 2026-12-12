@@ -1,0 +1,20 @@
+@startuml
+title Deposito/Retiro Atomico - TG.1.4
+actor Cajero
+participant AppControlador
+participant EurekaBankRestController
+participant EurekaBankBddModel
+participant ConcurrenciaMashupModel
+database "SQL Server 2022 (eurekabank_db)" as DB
+Cajero -> AppControlador : depositar / retirar
+AppControlador -> EurekaBankRestController : solicitud REST/JSON
+EurekaBankRestController -> EurekaBankBddModel : procesar operacion
+EurekaBankBddModel -> ConcurrenciaMashupModel : bloquearCuenta (ROJO)
+ConcurrenciaMashupModel -> DB : persistir control_mashup = ROJO
+EurekaBankBddModel -> DB : BEGIN TX + SELECT ... WITH (UPDLOCK, ROWLOCK)
+EurekaBankBddModel -> DB : UPDATE cuenta + INSERT movimiento + COMMIT
+EurekaBankBddModel -> ConcurrenciaMashupModel : liberarCuenta (VERDE)
+EurekaBankBddModel --> EurekaBankRestController : Operacion OK
+EurekaBankRestController --> AppControlador : respuesta REST/JSON
+AppControlador --> Cajero : comprobante + semaforo VERDE
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+title DS_01_INICIALIZAR_CLIENTE_REST - TG.1.3
+actor Operador
+participant ClienteApp
+participant ConfiguracionServidor
+participant EurekaBankResource
+Operador -> ClienteApp : iniciar aplicacion
+ClienteApp -> ConfiguracionServidor : leer servidor.properties
+ConfiguracionServidor --> ClienteApp : endpoint /WS_EurekaBank_Java_REST/api (:8080)
+ClienteApp -> EurekaBankResource : listarSucursales (REST/JSON)
+EurekaBankResource --> ClienteApp : lista sucursales
+ClienteApp --> Operador : mostrar LoginView
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+title Arquitectura Distribuida - TG.1.4 (REST DotNet)
+node "Canales Cliente" {
+  [CLICON] as CLICON
+  [CLIESC] as CLIESC
+  [CLIWEB] as CLIWEB
+  [CLIMOV] as CLIMOV
+}
+node "Servidor DotNet" {
+  [EurekaBankRestController\n/api/* (:5140 ASP.NET Core)] as SRV
+  [EurekaBankBddModel + ConcurrenciaMashupModel] as CORE
+}
+database "SQL Server 2022 (eurekabank_db)" as DB
+CLICON --> SRV : REST/JSON
+CLIESC --> SRV : REST/JSON
+CLIWEB --> SRV : REST/JSON
+CLIMOV --> SRV : REST/JSON
+SRV --> CORE
+CORE --> DB : SELECT ... WITH (UPDLOCK, ROWLOCK)
+
+@enduml

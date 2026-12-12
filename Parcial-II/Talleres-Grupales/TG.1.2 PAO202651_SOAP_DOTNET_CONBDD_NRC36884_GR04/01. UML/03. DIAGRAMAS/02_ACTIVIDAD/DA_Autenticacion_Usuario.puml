@@ -1,0 +1,14 @@
+@startuml
+title Actividad: Autenticacion BCrypt - TG.1.2
+start
+:Cliente ingresa usuario y clave;
+:Enviar peticion SOAP/XML a EurekaBankSoapController;
+:Consultar tabla empleado en SQL Server 2022 (eurekabank_db);
+if (Empleado existe y hash BCrypt coincide?) then (Si)
+  :Retornar sesion (rol, idSucursal, ventanilla, token);
+  :Abrir Dashboard y habilitar ventanilla;
+else (No)
+  :Retornar error de autenticacion;
+endif
+stop
+@enduml

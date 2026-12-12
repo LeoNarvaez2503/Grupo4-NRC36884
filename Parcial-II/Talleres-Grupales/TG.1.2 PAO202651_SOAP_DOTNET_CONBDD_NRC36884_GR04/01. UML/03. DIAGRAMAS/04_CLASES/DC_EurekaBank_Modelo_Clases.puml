@@ -1,0 +1,10 @@
+@startuml
+title Modelo de Clases Servidor - TG.1.2 (SOAP .NET 10)
+class EurekaBankSoapController
+class EurekaBankBddModel
+class ConcurrenciaMashupModel
+class EstadoServidorView
+EurekaBankSoapController --> EurekaBankBddModel
+EurekaBankBddModel ..> ConcurrenciaMashupModel
+EstadoServidorView ..> EurekaBankBddModel
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+title Actividad: Transferencia Atomica Anti-Deadlock - TG.1.1
+start
+:Validar origen != destino y monto > 0;
+:Ordenar cuentas lexicograficamente (primera < segunda);
+:Bloquear primera y segunda en control_mashup (ROJO);
+if (Ambos candados adquiridos?) then (Si)
+  :Ejecutar SELECT ... FOR UPDATE en orden primera -> segunda;
+  if (Cuentas activas y saldo origen >= monto?) then (Si)
+    :Debitar origen y acreditar destino;
+    :Registrar 2 movimientos (Salida y Entrada);
+    :COMMIT;
+  else (No)
+    :ROLLBACK;
+  endif
+  :Liberar segunda y primera a VERDE;
+else (No)
+  :Liberar bloqueo parcial y rechazar;
+endif
+stop
+@enduml
