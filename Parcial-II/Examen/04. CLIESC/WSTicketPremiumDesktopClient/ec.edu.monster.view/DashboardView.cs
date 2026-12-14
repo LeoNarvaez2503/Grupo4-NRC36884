@@ -154,68 +154,35 @@ namespace ec.edu.monster.view
         private void ConstruirTopBar(UsuarioSesionDto ses)
         {
             _topBar.Dock = DockStyle.Top;
-            _topBar.Height = 56;
-            _topBar.Padding = new Padding(14, 8, 14, 8);
+            _topBar.Height = 88;
+            _topBar.Padding = new Padding(14, 6, 14, 4);
 
-            var flowLeft = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Left,
-                Width = 920,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                Padding = new Padding(0, 3, 0, 0)
-            };
-
+            var row1 = new Panel { Dock = DockStyle.Top, Height = 36, Tag = "card" };
             var lblBrand = new Label
             {
                 Text = "⚽ TICKET PREMIUM #WeAre26",
                 AutoSize = true,
-                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-                Margin = new Padding(0, 6, 14, 0),
+                Dock = DockStyle.Left,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
                 Tag = "title"
             };
-            flowLeft.Controls.Add(lblBrand);
-
-            void AddNav(string key, string texto, Button? customBtn = null)
-            {
-                var b = customBtn ?? new Button();
-                b.Text = texto;
-                b.AutoSize = true;
-                b.Height = 32;
-                b.Padding = new Padding(6, 0, 6, 0);
-                b.Margin = new Padding(2, 1, 2, 0);
-                b.FlatStyle = FlatStyle.Flat;
-                b.Font = new Font("Segoe UI", 8.8f, FontStyle.Bold);
-                b.Cursor = Cursors.Hand;
-                b.Click += (_, _) => MostrarVista(key);
-                _navButtons[key] = b;
-                flowLeft.Controls.Add(b);
-            }
-
-            AddNav("inicio", "Inicio");
-            AddNav("partidos", "Partidos");
-            AddNav("asientos", "Estadio");
-            AddNav("carrito", "Carrito (0)", _btnNavCarrito);
-            AddNav("compras", "Mis Compras");
-            AddNav("divisas", "Divisas");
-            AddNav("mapa", "Mapa");
-            AddNav("qr", "Pago QR");
-            AddNav("admin", "🛡 Admin");
 
             var flowRight = new FlowLayoutPanel
             {
                 Dock = DockStyle.Right,
-                Width = 370,
+                AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft,
                 WrapContents = false,
-                Padding = new Padding(0, 3, 0, 0)
+                Tag = "card"
             };
 
             var btnSalir = new Button
             {
                 Text = "SALIR",
-                Width = 72,
-                Height = 32,
+                AutoSize = true,
+                Height = 30,
+                Padding = new Padding(10, 0, 10, 0),
                 BackColor = FifaTheme.WcRed,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -227,12 +194,13 @@ namespace ec.edu.monster.view
             btnSalir.Click += (_, _) => { CerrarSesionSolicitado = true; Close(); };
 
             _btnTheme.Text = FifaTheme.ThemeButtonText;
-            _btnTheme.Width = 96;
-            _btnTheme.Height = 32;
+            _btnTheme.AutoSize = true;
+            _btnTheme.Height = 30;
+            _btnTheme.Padding = new Padding(8, 0, 8, 0);
             _btnTheme.FlatStyle = FlatStyle.Flat;
             _btnTheme.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
             _btnTheme.Cursor = Cursors.Hand;
-            _btnTheme.Margin = new Padding(6, 1, 6, 0);
+            _btnTheme.Margin = new Padding(6, 0, 6, 0);
             _btnTheme.Click += (_, _) =>
             {
                 FifaTheme.IsDark = !FifaTheme.IsDark;
@@ -246,16 +214,55 @@ namespace ec.edu.monster.view
                 Text = $"{ses.NombreCompleto} ({ses.Rol})",
                 AutoSize = true,
                 Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
-                Margin = new Padding(0, 8, 6, 0),
+                Margin = new Padding(0, 7, 8, 0),
                 Tag = "gold"
             };
 
             flowRight.Controls.Add(btnSalir);
             flowRight.Controls.Add(_btnTheme);
             flowRight.Controls.Add(lblUser);
+            row1.Controls.Add(lblBrand);
+            row1.Controls.Add(flowRight);
 
-            _topBar.Controls.Add(flowLeft);
-            _topBar.Controls.Add(flowRight);
+            var row2 = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 40,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoScroll = true,
+                Padding = new Padding(0, 4, 0, 0),
+                Tag = "card"
+            };
+
+            void AddNav(string key, string texto, Button? customBtn = null)
+            {
+                var b = customBtn ?? new Button();
+                b.Text = texto;
+                b.AutoSize = true;
+                b.Height = 30;
+                b.Padding = new Padding(8, 0, 8, 0);
+                b.Margin = new Padding(0, 1, 6, 0);
+                b.FlatStyle = FlatStyle.Flat;
+                b.Font = new Font("Segoe UI", 8.8f, FontStyle.Bold);
+                b.Cursor = Cursors.Hand;
+                b.Click += (_, _) => MostrarVista(key);
+                _navButtons[key] = b;
+                row2.Controls.Add(b);
+            }
+
+            AddNav("inicio", "Inicio");
+            AddNav("partidos", "Partidos");
+            AddNav("asientos", "Estadio");
+            AddNav("carrito", "Carrito (0)", _btnNavCarrito);
+            AddNav("compras", "Mis Compras");
+            AddNav("divisas", "Divisas");
+            AddNav("mapa", "Mapa Estadios");
+            AddNav("qr", "Pago QR");
+            AddNav("admin", "🛡 Admin");
+
+            _topBar.Controls.Add(row2);
+            _topBar.Controls.Add(row1);
         }
 
         private void MostrarVista(string key)
@@ -1226,11 +1233,11 @@ namespace ec.edu.monster.view
             var hero = CrearHeroBanner("MAPA DE ESTADIOS SEDE FIFA 2026", "16 ESTADIOS REALES • RUTAS OSRM • DISTANCIA Y TIEMPO ESTIMADO");
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(10, 8, 10, 6), Tag = "card" };
-            var bNyc = CrearBoton("Origen NYC", "outline", 96, 30); bNyc.Click += (_, _) => FijarOrigenMapa(40.7580, -73.9855, "Times Square NYC");
-            var bCdmx = CrearBoton("Origen CDMX", "outline", 104, 30); bCdmx.Click += (_, _) => FijarOrigenMapa(19.4326, -99.1332, "Zócalo CDMX");
-            var bTor = CrearBoton("Origen Toronto", "outline", 115, 30); bTor.Click += (_, _) => FijarOrigenMapa(43.6532, -79.3832, "Downtown Toronto");
-            var bOsrm = CrearBoton("CALCULAR RUTAS OSRM", "primary", 175, 30); bOsrm.Click += async (_, _) => await CalcularOsrmAsync();
-            var bWeb = CrearBoton("Abrir Mapa Leaflet Web", "green", 175, 30);
+            var bNyc = CrearBoton("Origen NYC", "outline", 96, 30); bNyc.AutoSize = true; bNyc.Padding = new Padding(8, 0, 8, 0); bNyc.Click += (_, _) => FijarOrigenMapa(40.7580, -73.9855, "Times Square NYC");
+            var bCdmx = CrearBoton("Origen CDMX", "outline", 104, 30); bCdmx.AutoSize = true; bCdmx.Padding = new Padding(8, 0, 8, 0); bCdmx.Click += (_, _) => FijarOrigenMapa(19.4326, -99.1332, "Zócalo CDMX");
+            var bTor = CrearBoton("Origen Toronto", "outline", 115, 30); bTor.AutoSize = true; bTor.Padding = new Padding(8, 0, 8, 0); bTor.Click += (_, _) => FijarOrigenMapa(43.6532, -79.3832, "Downtown Toronto");
+            var bOsrm = CrearBoton("CALCULAR RUTAS OSRM", "primary", 190, 30); bOsrm.AutoSize = true; bOsrm.Padding = new Padding(10, 0, 10, 0); bOsrm.Click += async (_, _) => await CalcularOsrmAsync();
+            var bWeb = CrearBoton("Abrir Mapa Leaflet Web", "green", 190, 30); bWeb.AutoSize = true; bWeb.Padding = new Padding(10, 0, 10, 0);
             bWeb.Click += (_, _) => Process.Start(new ProcessStartInfo("http://localhost:5231/Mashups/Mapa") { UseShellExecute = true });
             _lblOrigenMapa.Margin = new Padding(10, 7, 0, 0);
             _lblOrigenMapa.Text = "Origen: Times Square NYC";
@@ -1288,26 +1295,85 @@ namespace ec.edu.monster.view
             _lblInfoEstadioMapa.Text = $"{e.Nombre} — {e.Ciudad} ({e.PaisNombre})\nCapacidad: {e.CapacidadTotal:N0} | Próximo: {e.ProximoPartido}";
         }
 
+        private static double DistanciaHaversineKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371.0;
+            double dLat = (lat2 - lat1) * Math.PI / 180.0;
+            double dLon = (lon2 - lon1) * Math.PI / 180.0;
+            double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                       Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                       Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+            return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        }
+
         private async Task CalcularOsrmAsync()
         {
             if (_dgvEstadiosMapa.CurrentRow?.DataBoundItem is not EstadioMapaDto e) { MessageBox.Show("Seleccione un estadio."); return; }
             _lblRutaOsrm.Text = "Consultando OSRM...";
             _lstPasosOsrm.Items.Clear();
+
+            string[] endpoints =
+            {
+                string.Format(CultureInfo.InvariantCulture, "https://router.project-osrm.org/route/v1/driving/{0},{1};{2},{3}?alternatives=true&overview=false&steps=true", _origenMapa.lon, _origenMapa.lat, e.Longitud, e.Latitud),
+                string.Format(CultureInfo.InvariantCulture, "https://routing.openstreetmap.de/routed-car/route/v1/driving/{0},{1};{2},{3}?alternatives=true&overview=false&steps=true", _origenMapa.lon, _origenMapa.lat, e.Longitud, e.Latitud)
+            };
+
+            string? json = null;
+            string ultimoError = "";
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
+            {
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("TicketPremiumFIFA2026/1.0 (https://espe.edu.ec)");
+                http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+                foreach (var url in endpoints)
+                {
+                    try
+                    {
+                        using var resp = await http.GetAsync(url);
+                        if (resp.IsSuccessStatusCode)
+                        {
+                            json = await resp.Content.ReadAsStringAsync();
+                            break;
+                        }
+                        ultimoError = $"HTTP {(int)resp.StatusCode}";
+                    }
+                    catch (Exception ex) { ultimoError = ex.Message; }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                double distAerea = DistanciaHaversineKm(_origenMapa.lat, _origenMapa.lon, e.Latitud, e.Longitud);
+                _lblRutaOsrm.Text = $"Ruta directa {_origenMapa.nom} → {e.Nombre}\nDistancia geodésica: {distAerea:F1} km (OSRM: {ultimoError})";
+                return;
+            }
+
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-                string url = string.Format(CultureInfo.InvariantCulture,
-                    "https://router.project-osrm.org/route/v1/driving/{0},{1};{2},{3}?alternatives=true&overview=false&steps=true",
-                    _origenMapa.lon, _origenMapa.lat, e.Longitud, e.Latitud);
-                string json = await http.GetStringAsync(url);
                 using var doc = JsonDocument.Parse(json);
                 var routes = doc.RootElement.GetProperty("routes");
-                if (routes.GetArrayLength() == 0) { _lblRutaOsrm.Text = "Sin conexión vial directa OSRM."; return; }
+                if (routes.GetArrayLength() == 0)
+                {
+                    double distAerea = DistanciaHaversineKm(_origenMapa.lat, _origenMapa.lon, e.Latitud, e.Longitud);
+                    _lblRutaOsrm.Text = $"Sin conexión vial directa OSRM ({distAerea:F1} km en línea recta).";
+                    return;
+                }
+                for (int rIdx = 0; rIdx < routes.GetArrayLength(); rIdx++)
+                {
+                    var rtItem = routes[rIdx];
+                    double rKm = rtItem.GetProperty("distance").GetDouble() / 1000.0;
+                    double rMin = rtItem.GetProperty("duration").GetDouble() / 60.0;
+                    string tag = rIdx == 0 ? "Recomendada" : $"Alternativa {rIdx}";
+                    _lstPasosOsrm.Items.Add($"[Ruta {rIdx + 1} - {tag}] {rKm:F1} km ({(rMin >= 60 ? $"{rMin / 60:F1} h" : $"{rMin:F0} min")})");
+                }
+                _lstPasosOsrm.Items.Add("--------------------------------------------");
+
                 var rt = routes[0];
                 double km = rt.GetProperty("distance").GetDouble() / 1000.0;
-                double hrs = rt.GetProperty("duration").GetDouble() / 3600.0;
-                _lblRutaOsrm.Text = $"Ruta {_origenMapa.nom} → {e.Nombre}\nDistancia: {km:F1} km | Tiempo estimado: {hrs:F1} h ({routes.GetArrayLength()} rutas)";
-                foreach (var st in rt.GetProperty("legs")[0].GetProperty("steps").EnumerateArray().Take(25))
+                double min = rt.GetProperty("duration").GetDouble() / 60.0;
+                string durTxt = min >= 60 ? $"{min / 60.0:F1} h" : $"{min:F0} min";
+                _lblRutaOsrm.Text = $"Ruta {_origenMapa.nom} → {e.Nombre}\nDistancia: {km:F1} km | Tiempo: {durTxt} ({routes.GetArrayLength()} rutas)";
+
+                foreach (var st in rt.GetProperty("legs")[0].GetProperty("steps").EnumerateArray().Take(30))
                 {
                     string tipo = st.GetProperty("maneuver").GetProperty("type").GetString() ?? "";
                     string nom = st.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "" : "";
@@ -1315,7 +1381,7 @@ namespace ec.edu.monster.view
                     _lstPasosOsrm.Items.Add($"• {tipo} {nom} ({d:F2} km)");
                 }
             }
-            catch (Exception ex) { _lblRutaOsrm.Text = "OSRM: " + ex.Message; }
+            catch (Exception ex) { _lblRutaOsrm.Text = "Error procesando ruta: " + ex.Message; }
         }
 
         // ==================== 8. MASHUP PAGOS QR ====================
