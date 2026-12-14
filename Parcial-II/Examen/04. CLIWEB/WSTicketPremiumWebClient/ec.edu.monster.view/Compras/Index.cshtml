@@ -1,0 +1,80 @@
+@model ComprasPageVm
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Mis Compras";
+}
+<div class="hero-banner">
+    <h1>&#127915; MIS COMPRAS</h1>
+    <p>HISTORIAL DE BOLETOS, OCUPANTES, CUENTA BANCARIA Y TABLAS DE AMORTIZACIÓN</p>
+</div>
+
+@if (Model.CuentaBanco != null && Model.CuentaBanco.Encontrada)
+{
+    <div class="card" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-left:5px solid var(--wc-green);">
+        <div>
+            <span class="badge badge-blue">CORE BANCARIO</span>
+            <b style="margin-left:8px;color:var(--text-strong);">Cuenta @Model.CuentaBanco.NumeroCuenta (@Model.CuentaBanco.TipoCuenta)</b>
+            &bull; Estado: <span class="badge badge-green">@Model.CuentaBanco.EstadoCliente</span>
+        </div>
+        <div class="text-ok" style="font-size:20px;font-weight:900;">Saldo: $@Model.CuentaBanco.Saldo.ToString("F2")</div>
+    </div>
+}
+
+<div class="grid-3" style="margin-bottom:24px;">
+    @if (Model.Boletos.Count == 0)
+    {
+        <div class="card">No registra compras aún. <a href="/Partidos" style="color:var(--wc-blue);font-weight:800;">Explorar partidos FIFA 2026</a>.</div>
+    }
+    @foreach (var b in Model.Boletos)
+    {
+        var partes = (b.Partido ?? "").Split(" vs ", StringSplitOptions.TrimEntries);
+        string? flagA = partes.Length == 2 ? FifaVisualHelper.ObtenerBanderaUrl(partes[0], 40) : null;
+        string? flagB = partes.Length == 2 ? FifaVisualHelper.ObtenerBanderaUrl(partes[1], 40) : null;
+        <div class="card" style="border-left:5px solid var(--wc-blue);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="badge badge-gold">#@b.FacturaNumero</span>
+                <span class="badge badge-green">@b.MetodoPago</span>
+            </div>
+            <h3 style="margin:10px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--text-strong);">
+                @if (flagA != null) { <img src="@flagA" class="flag-img flag-xs" alt="" /> }
+                <span>@b.Partido</span>
+                @if (flagB != null) { <img src="@flagB" class="flag-img flag-xs" alt="" /> }
+            </h3>
+            <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+                <div><b>ASIENTO:</b> <span class="text-strong" style="font-weight:800;">@b.AsientoCodigo</span></div>
+                <div><b>LOCALIDAD:</b> @b.Localidad</div>
+                <div><b>ESTADIO:</b> @b.Estadio (@b.FechaPartido)</div>
+                <div><b>OCUPANTE:</b> <span class="text-gold" style="font-weight:800;">@b.NombreOcupante (@b.CedulaOcupante)</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);margin-top:12px;padding-top:10px;">
+                <span style="font-size:12px;color:var(--muted);">@b.FechaCompra</span>
+                <span style="font-size:18px;font-weight:900;color:var(--gold);">$@b.PrecioUnitario.ToString("F2")</span>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.Creditos.Count > 0)
+{
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold);">MIS CRÉDITOS DIRECTOS Y TABLAS DE AMORTIZACIÓN</h3>
+        @foreach (var cr in Model.Creditos)
+        {
+            <div class="subpanel" style="margin-bottom:18px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                    <b style="color:var(--text-strong);">Crédito #@cr.CreditoCodigo — $@cr.Monto.ToString("F2") a @cr.PlazoMeses meses (@cr.TasaAnual% anual)</b>
+                    <span class="badge badge-gold">@cr.Estado | @cr.FechaAprobacion</span>
+                </div>
+                <table>
+                    <thead><tr><th># Cuota</th><th>Valor Cuota</th><th>Interés Pagado</th><th>Capital Pagado</th><th>Saldo</th><th>Fecha Pago</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in cr.TablaAmortizacion)
+                    {
+                        <tr><td>@a.NumeroCuota</td><td>$@a.ValorCuota.ToString("F2")</td><td>$@a.InteresPagado.ToString("F2")</td><td>$@a.CapitalPagado.ToString("F2")</td><td><b>$@a.Saldo.ToString("F2")</b></td><td>@a.FechaPago</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

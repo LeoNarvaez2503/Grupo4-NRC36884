@@ -1,0 +1,256 @@
+@model List<PartidoCatalogoDto>
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Catálogo de Partidos";
+}
+@section Styles {
+<style>
+    .hero-flex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .hero-mascot-thumb {
+        width: 112px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid var(--border-strong);
+        box-shadow: var(--shadow);
+    }
+    .match-card {
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .match-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+    .match-stadium-banner {
+        position: relative;
+        height: 116px;
+        overflow: hidden;
+        background: var(--surface-alt);
+    }
+    .match-stadium-banner img.stadium-bg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .3s ease;
+    }
+    .match-card:hover .match-stadium-banner img.stadium-bg {
+        transform: scale(1.05);
+    }
+    .match-stadium-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(7,13,25,0.58) 0%, rgba(7,13,25,0.12) 48%, rgba(7,13,25,0.78) 100%);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .stadium-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+    }
+    .pill-dark {
+        background: rgba(7, 13, 25, 0.80);
+        color: #FFFFFF;
+        backdrop-filter: blur(4px);
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .pill-avail {
+        background: rgba(0, 132, 61, 0.92);
+        color: #FFFFFF;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .stadium-caption {
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 800;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .match-body {
+        padding: 14px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+    }
+    .match-teams {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        margin: 4px 0 14px;
+    }
+    .team-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+    }
+    .team-name {
+        font-weight: 800;
+        font-size: 14px;
+        line-height: 1.2;
+        color: var(--text-strong);
+    }
+    .vs-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 10px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        font-weight: 900;
+        font-size: 13px;
+        color: var(--gold);
+    }
+    .vs-pill small {
+        font-size: 9px;
+        color: var(--muted);
+        letter-spacing: .6px;
+    }
+    .match-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+        margin-bottom: 12px;
+        gap: 8px;
+    }
+</style>
+}
+
+<div class="hero-banner">
+    <div class="hero-flex">
+        <div>
+            <h1>CATÁLOGO DE PARTIDOS FIFA 2026</h1>
+            <p>#WeAre26 &bull; 48 SELECCIONES CON BANDERAS &bull; 16 ESTADIOS REALES &bull; @Model.Count PARTIDOS DISPONIBLES</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="host-chips">
+                <a href="/Partidos?pais=CAN" class="host-chip" style="border-color:rgba(216,6,33,0.45);"><img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="CAN" /> CAN</a>
+                <a href="/Partidos?pais=MEX" class="host-chip" style="border-color:rgba(0,132,61,0.45);"><img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="MEX" /> MEX</a>
+                <a href="/Partidos?pais=USA" class="host-chip" style="border-color:rgba(0,71,171,0.45);"><img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="USA" /> USA</a>
+            </div>
+            <img src="/images/mascotas_fifa2026.jpg" alt="Maple, Zayu y Clutch" class="hero-mascot-thumb" title="Mascotas oficiales FIFA 2026: Maple, Zayu y Clutch" />
+        </div>
+    </div>
+</div>
+
+<form method="get" action="/Partidos" class="card" style="margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+    <div style="flex:2;min-width:220px;">
+        <input type="text" name="q" value="@ViewBag.Q" placeholder="Buscar selección, estadio o código (ej. Ecuador, Brasil, México, Azteca, PAR-001)..." />
+    </div>
+    <div style="flex:1;min-width:170px;">
+        <select name="pais">
+            <option value="">Todos los países sede</option>
+            <option value="USA" selected="@(ViewBag.Pais == "USA")">Estados Unidos (USA)</option>
+            <option value="MEX" selected="@(ViewBag.Pais == "MEX")">México (MEX)</option>
+            <option value="CAN" selected="@(ViewBag.Pais == "CAN")">Canadá (CAN)</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-gold">FILTRAR</button>
+    <a href="/Partidos" class="btn btn-outline">VER TODOS</a>
+</form>
+
+<div class="grid-3">
+    @foreach (var p in Model)
+    {
+        string? flagLocal = FifaVisualHelper.ObtenerBanderaUrl(p.EquipoLocal, 80);
+        string? flagVis = FifaVisualHelper.ObtenerBanderaUrl(p.EquipoVisitante, 80);
+        string flagSede = FifaVisualHelper.ObtenerBanderaSedeUrl(p.PaisCodigo, 40);
+        string imgEstadio = FifaVisualHelper.ObtenerImagenEstadio(p.EstadioCodigo);
+        string accentColor = FifaVisualHelper.ObtenerColorPaisSede(p.PaisCodigo);
+
+        <div class="card match-card" style="border-top:3px solid @accentColor;">
+            <div class="match-stadium-banner">
+                <img src="@imgEstadio" alt="@p.EstadioNombre" class="stadium-bg" loading="lazy" />
+                <div class="match-stadium-overlay">
+                    <div class="stadium-top-row">
+                        <span class="pill-dark">
+                            <img src="@flagSede" class="flag-img flag-xs" alt="@p.PaisCodigo" style="border:none;box-shadow:none;" />
+                            @p.Codigo
+                        </span>
+                        <span class="pill-avail">@p.TotalDisponibles disp.</span>
+                    </div>
+                    <div class="stadium-caption">
+                        <span>&#127967; @p.EstadioNombre</span>
+                        <span style="opacity:.9;font-size:11px;">@p.Ciudad</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="match-body">
+                <div class="match-teams">
+                    <div class="team-col">
+                        @if (flagLocal != null)
+                        {
+                            <img src="@flagLocal" alt="Bandera @p.EquipoLocal" class="flag-img flag-md" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="flag-ko" title="@p.EquipoLocal">&#127942;</span>
+                        }
+                        <span class="team-name">@p.EquipoLocal</span>
+                    </div>
+
+                    <div class="vs-pill">
+                        VS
+                        <small>2026</small>
+                    </div>
+
+                    <div class="team-col">
+                        @if (flagVis != null)
+                        {
+                            <img src="@flagVis" alt="Bandera @p.EquipoVisitante" class="flag-img flag-md" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="flag-ko" title="@p.EquipoVisitante">&#127942;</span>
+                        }
+                        <span class="team-name">@p.EquipoVisitante</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="match-meta">
+                        <span><b>@p.PaisCodigo</b> &bull; @p.Ciudad</span>
+                        <span>&#128197; <b>@p.FechaHora</b></span>
+                    </div>
+                    <a href="/Partidos/Asientos/@p.Codigo" class="btn btn-gold" style="width:100%;">VER ESTADIO Y ASIENTOS</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

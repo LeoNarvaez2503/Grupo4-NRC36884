@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ec.edu.monster.view.LoginView"
+             Title="TicketPremium FIFA 2026"
+             BackgroundColor="{DynamicResource BgColor}">
+    <Grid RowDefinitions="5,*">
+        <!-- Cinta tricolor oficial FIFA 2026 (#WeAre26) -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="0">
+            <BoxView Grid.Column="0" Color="#D80621" />
+            <BoxView Grid.Column="1" Color="#00843D" />
+            <BoxView Grid.Column="2" Color="#0047AB" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18" Spacing="14" MaximumWidthRequest="540">
+                <!-- Barra superior con cambio de tema Claro/Oscuro -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="⚽ TICKET PREMIUM #WeAre26" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource TextStrongColor}" />
+                        <Label Text="Mundial FIFA 2026 • RESTful .NET + AWS RDS" FontSize="12" TextColor="{DynamicResource MutedColor}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" x:Name="BtnTheme" Text="🌙 Oscuro" Clicked="OnToggleTheme"
+                            BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource TextColor}"
+                            BorderColor="{DynamicResource BorderColor}" BorderWidth="1" CornerRadius="18"
+                            FontSize="12" FontAttributes="Bold" HeightRequest="36" Padding="12,0" />
+                </Grid>
+
+                <!-- Tarjeta Mascotas Oficiales FIFA 2026 -->
+                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="0">
+                    <VerticalStackLayout Spacing="0">
+                        <Image Source="mascotas_fifa2026.jpg" HeightRequest="195" Aspect="AspectFill" />
+                        <VerticalStackLayout Padding="12" Spacing="8">
+                            <HorizontalStackLayout Spacing="6">
+                                <Border BackgroundColor="#D80621" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/ca.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="CAN" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                                <Border BackgroundColor="#00843D" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/mx.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="MEX" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                                <Border BackgroundColor="#0047AB" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/us.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="USA" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#D80621" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="Maple™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" HorizontalTextAlignment="Center" />
+                                        <Label Text="Alce · Arquero" FontSize="10" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#00843D" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="Zayu™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" HorizontalTextAlignment="Center" />
+                                        <Label Text="Jaguar · Delantero" FontSize="10" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#0047AB" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="Clutch™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" HorizontalTextAlignment="Center" />
+                                        <Label Text="Águila · Medio" FontSize="10" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Formulario de Inicio de Sesión -->
+                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Iniciar Sesión" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource TextStrongColor}" />
+
+                        <Label Text="Endpoint REST API" TextColor="{DynamicResource MutedColor}" FontSize="11" FontAttributes="Bold" />
+                        <Entry x:Name="TxtEndpoint" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Cédula o Correo" TextColor="{DynamicResource MutedColor}" FontSize="11" FontAttributes="Bold" />
+                        <Entry x:Name="TxtUsuario" Text="1712345675" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Contraseña" TextColor="{DynamicResource MutedColor}" FontSize="11" FontAttributes="Bold" />
+                        <Entry x:Name="TxtClave" Text="Monster9" IsPassword="True" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Button Text="INGRESAR AL SISTEMA" Clicked="OnLoginClicked"
+                                BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}"
+                                FontAttributes="Bold" CornerRadius="9" HeightRequest="44" />
+
+                        <Label Text="Accesos rápidos de prueba:" TextColor="{DynamicResource MutedColor}" FontSize="11" FontAttributes="Bold" Margin="0,4,0,0" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                            <Button Grid.Row="0" Grid.Column="0" Text="Admin (Monster)" Clicked="OnPresetAdmin" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="11" HeightRequest="34" />
+                            <Button Grid.Row="0" Grid.Column="1" Text="Maria (Aprobada)" Clicked="OnPresetMaria" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="11" HeightRequest="34" />
+                            <Button Grid.Row="1" Grid.Column="0" Text="Ana Clienta" Clicked="OnPresetAna" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="11" HeightRequest="34" />
+                            <Button Grid.Row="1" Grid.Column="1" Text="Pedro (&lt;25)" Clicked="OnPresetPedro" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="11" HeightRequest="34" />
+                        </Grid>
+
+                        <Button Text="¿No tienes cuenta? Regístrate aquí" Clicked="OnIrRegistroClicked"
+                                BackgroundColor="Transparent" TextColor="{DynamicResource OutlineColor}"
+                                BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" CornerRadius="9" FontSize="12" FontAttributes="Bold" HeightRequest="38" />
+
+                        <Label x:Name="LblEstado" TextColor="{DynamicResource ErrTextColor}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "WS_Fifa_DotNet_REST": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:50270;http://localhost:50271"
+    }
+  }
+}

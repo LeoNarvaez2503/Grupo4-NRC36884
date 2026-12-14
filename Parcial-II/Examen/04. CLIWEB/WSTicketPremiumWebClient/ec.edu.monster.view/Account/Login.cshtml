@@ -1,0 +1,151 @@
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Iniciar Sesión";
+}
+@section Styles {
+<style>
+    .login-shell {
+        max-width: 1020px;
+        margin: 28px auto;
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 22px;
+        align-items: stretch;
+    }
+    .mascot-panel {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+    }
+    .mascot-hero-img {
+        width: 100%;
+        height: 290px;
+        object-fit: cover;
+        display: block;
+    }
+    .mascot-panel-body {
+        padding: 18px 20px 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .mascot-trio {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .mascot-pill {
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--border);
+        font-size: 11px;
+        text-align: center;
+    }
+    .mascot-pill.maple { border-top-color: #D80621; }
+    .mascot-pill.zayu { border-top-color: #00843D; }
+    .mascot-pill.clutch { border-top-color: #0047AB; }
+    .mascot-pill b { display: block; font-size: 13px; color: var(--text-strong); margin-top: 4px; }
+    .mascot-pill span { color: var(--muted); }
+    @@media (max-width: 860px) { .login-shell { grid-template-columns: 1fr; } }
+</style>
+}
+
+<div class="login-shell">
+    <div class="mascot-panel">
+        <img src="/images/mascotas_fifa2026.jpg" alt="Mascotas oficiales FIFA World Cup 2026: Maple, Zayu y Clutch" class="mascot-hero-img" />
+        <div class="mascot-panel-body">
+            <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span class="badge badge-blue">FIFA WORLD CUP 2026</span>
+                    <div class="host-chips">
+                        <span class="host-chip"><img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="CAN" /> CAN</span>
+                        <span class="host-chip"><img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="MEX" /> MEX</span>
+                        <span class="host-chip"><img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="USA" /> USA</span>
+                    </div>
+                </div>
+                <h2 style="margin:10px 0 4px;font-size:24px;font-weight:900;color:var(--text-strong);">
+                    #WeAre26 &bull; Mascotas Oficiales
+                </h2>
+                <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.5;">
+                    Reserva tus boletos en los 16 estadios oficiales de Norteamérica con el espíritu de <b>Maple&trade;</b>, <b>Zayu&trade;</b> y <b>Clutch&trade;</b>.
+                </p>
+            </div>
+
+            <div class="mascot-trio">
+                <div class="mascot-pill maple">
+                    <img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="Canadá" />
+                    <b>Maple&trade;</b>
+                    <span>Alce · Arquero</span>
+                </div>
+                <div class="mascot-pill zayu">
+                    <img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="México" />
+                    <b>Zayu&trade;</b>
+                    <span>Jaguar · Delantero</span>
+                </div>
+                <div class="mascot-pill clutch">
+                    <img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="EE. UU." />
+                    <b>Clutch&trade;</b>
+                    <span>Águila · Medio</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;border-top:4px solid var(--wc-blue);">
+        <div style="text-align:center;margin-bottom:18px;">
+            <span class="brand-pill" style="font-size:11px;padding:4px 12px;">TICKET PREMIUM MONSTER</span>
+            <h2 style="margin:10px 0 4px;color:var(--text-strong);font-size:24px;font-weight:900;">Iniciar Sesión</h2>
+            <p style="margin:0;color:var(--muted);font-size:12px;">Mundial FIFA 2026 &mdash; RESTful .NET + AWS RDS SQL Server</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-err">@ViewBag.Error</div>
+        }
+        @if (TempData["Msg"] != null)
+        {
+            <div class="alert alert-ok">@TempData["Msg"]</div>
+        }
+
+        <form method="post" action="/Account/Login">
+            <div style="margin-bottom:12px;">
+                <label>Cédula o Correo</label>
+                <input type="text" name="usuario" id="txtUser" value="1712345675" required />
+            </div>
+            <div style="margin-bottom:16px;">
+                <label>Contraseña</label>
+                <input type="password" name="password" id="txtPass" value="Monster9" required />
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;padding:12px;">INGRESAR AL SISTEMA</button>
+        </form>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+            <div style="margin-bottom:8px;"><b>Accesos rápidos de prueba:</b></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('1712345675','Monster9')">Admin (Monster)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('1718765439','cliente123')">Maria Garcia (Aprobada)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('1712345683','cliente123')">Ana Clienta</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillLogin('1712345680','cliente123')">Pedro (&lt;25)</button>
+            </div>
+            <p style="margin:14px 0 0;text-align:center;">
+                ¿No tienes cuenta? <a href="/Account/Registro" style="color:var(--wc-blue);font-weight:800;">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    function fillLogin(u, p) {
+        document.getElementById('txtUser').value = u;
+        document.getElementById('txtPass').value = p;
+    }
+</script>
+}

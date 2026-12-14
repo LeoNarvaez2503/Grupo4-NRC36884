@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Estadios FIFA 2026</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root, [data-theme="light"] {
+            --bg: #F3F6FB; --card: #FFFFFF; --sub: #EEF3FA; --border: #DCE4F0;
+            --text: #0F172A; --muted: #475569; --primary: #0047AB; --primary-txt: #FFFFFF;
+        }
+        [data-theme="dark"] {
+            --bg: #070D19; --card: #0E1A30; --sub: #091326; --border: #22375E;
+            --text: #F1F5F9; --muted: #94A3B8; --primary: #E5BC4B; --primary-txt: #0B1221;
+        }
+        body { margin:0; font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); padding:8px; }
+        .ribbon { height:4px; background:linear-gradient(90deg,#D80621 0%,#00843D 50%,#0047AB 100%); border-radius:4px; margin-bottom:8px; }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:8px; }
+        .row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+        button { border:none; border-radius:7px; padding:8px 11px; font-weight:800; font-size:12px; color:var(--primary-txt); background:var(--primary); cursor:pointer; }
+        button.sm { background:#00843D; color:#fff; }
+        button.alt { background:var(--sub); color:var(--text); border:1px solid var(--border); }
+        select { width:100%; padding:8px; border-radius:7px; margin-bottom:8px; background:var(--sub); color:var(--text); border:1px solid var(--border); font-weight:600; }
+        #stadiumPhoto { width:100%; height:140px; object-fit:cover; border-radius:9px; border:1px solid var(--border); margin-bottom:8px; display:block; }
+        #map { width:100%; height:310px; border-radius:9px; border:1px solid var(--border); }
+        #info { font-size:12px; color:var(--muted); margin-top:8px; font-weight:700; }
+    </style>
+</head>
+<body>
+<div class="ribbon"></div>
+<div class="card">
+    <div class="row">
+        <button type="button" class="sm" onclick="fijarOrigen(40.758,-73.985,'NYC')">NYC</button>
+        <button type="button" class="sm" onclick="fijarOrigen(19.432,-99.133,'CDMX')">CDMX</button>
+        <button type="button" class="sm" onclick="fijarOrigen(43.653,-79.383,'Toronto')">Toronto</button>
+        <button type="button" onclick="calcularRuta()">Calcular Ruta OSRM</button>
+        <button type="button" class="alt" onclick="toggleMapTheme()">☀/🌙</button>
+    </div>
+    <select id="selEstadio" onchange="centrar()"></select>
+    <img id="stadiumPhoto" src="estadios/EST-001.jpg" alt="Estadio FIFA 2026" />
+    <div id="map"></div>
+    <div id="info">Seleccione un estadio sede FIFA 2026.</div>
+</div>
+<script>
+    function setMapTheme(mode) { document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light'); }
+    function toggleMapTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        setMapTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    const estadios = [
+        {c:'EST-001',p:'USA',n:'MetLife Stadium (NY/NJ)',cap:'82,500',lat:40.8128,lon:-74.0742},
+        {c:'EST-002',p:'USA',n:'AT&T Stadium (Dallas)',cap:'80,000',lat:32.7473,lon:-97.0945},
+        {c:'EST-003',p:'USA',n:'Arrowhead Stadium (KC)',cap:'76,416',lat:39.0489,lon:-94.4839},
+        {c:'EST-004',p:'USA',n:'NRG Stadium (Houston)',cap:'72,220',lat:29.6847,lon:-95.4107},
+        {c:'EST-005',p:'USA',n:'Mercedes-Benz (Atlanta)',cap:'71,000',lat:33.7554,lon:-84.4008},
+        {c:'EST-006',p:'USA',n:'SoFi Stadium (LA)',cap:'70,240',lat:33.9535,lon:-118.3392},
+        {c:'EST-007',p:'USA',n:'Lincoln Financial (Philly)',cap:'69,796',lat:39.9008,lon:-75.1675},
+        {c:'EST-008',p:'USA',n:'Lumen Field (Seattle)',cap:'69,000',lat:47.5952,lon:-122.3316},
+        {c:'EST-009',p:'USA',n:"Levi's Stadium (SF Bay)",cap:'68,500',lat:37.4032,lon:-121.9698},
+        {c:'EST-010',p:'USA',n:'Gillette Stadium (Boston)',cap:'65,878',lat:42.0909,lon:-71.2643},
+        {c:'EST-011',p:'USA',n:'Hard Rock Stadium (Miami)',cap:'64,767',lat:25.9580,lon:-80.2389},
+        {c:'EST-012',p:'MEX',n:'Estadio Azteca (CDMX)',cap:'83,264',lat:19.3029,lon:-99.1505},
+        {c:'EST-013',p:'MEX',n:'Estadio BBVA (Monterrey)',cap:'53,500',lat:25.6690,lon:-100.2444},
+        {c:'EST-014',p:'MEX',n:'Estadio Akron (GDL)',cap:'49,850',lat:20.6817,lon:-103.4628},
+        {c:'EST-015',p:'CAN',n:'BC Place (Vancouver)',cap:'54,500',lat:49.2768,lon:-123.1119},
+        {c:'EST-016',p:'CAN',n:'BMO Field (Toronto)',cap:'45,000',lat:43.6332,lon:-79.4186}
+    ];
+    let origen = {lat:40.758, lon:-73.985, n:'NYC'};
+    const map = L.map('map').setView([36.5, -95.0], 3);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    let mOrig = L.marker([origen.lat, origen.lon]).addTo(map).bindPopup('Origen: NYC');
+    let lineLayer = null;
+    const sel = document.getElementById('selEstadio');
+    function colorPais(p){ return p==='CAN'?'#D80621':p==='MEX'?'#00843D':'#0047AB'; }
+    estadios.forEach((e, i) => {
+        const opt = document.createElement('option');
+        opt.value = i; opt.textContent = `${e.n} (${e.p})`; sel.appendChild(opt);
+        const mk = L.circleMarker([e.lat, e.lon], {radius:8, color:'#fff', weight:2, fillColor:colorPais(e.p), fillOpacity:0.95}).addTo(map);
+        mk.bindPopup(`<div style="width:190px;"><img src="estadios/${e.c}.jpg" style="width:100%;height:96px;object-fit:cover;border-radius:6px;margin-bottom:4px;"/><b>${e.n}</b><br/>Capacidad: ${e.cap} (${e.p})</div>`);
+        mk.on('click', () => { sel.value = i; centrar(); });
+    });
+    function fijarOrigen(lat, lon, n) { origen = {lat, lon, n}; mOrig.setLatLng([lat, lon]).setPopupContent('Origen: ' + n); }
+    function centrar() {
+        const e = estadios[sel.value];
+        document.getElementById('stadiumPhoto').src = `estadios/${e.c}.jpg`;
+        document.getElementById('info').textContent = `${e.n} • Capacidad: ${e.cap} (${e.p})`;
+        map.setView([e.lat, e.lon], 7);
+    }
+    async function calcularRuta() {
+        const e = estadios[sel.value];
+        if (lineLayer) map.removeLayer(lineLayer);
+        const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${origen.lon},${origen.lat};${e.lon},${e.lat}?overview=full&geometries=geojson`);
+        const d = await r.json();
+        if (d.routes && d.routes.length > 0) {
+            lineLayer = L.geoJSON(d.routes[0].geometry, {style:{color:'#00843D', weight:4}}).addTo(map);
+            document.getElementById('info').textContent = `${origen.n} → ${e.n}: ${(d.routes[0].distance/1000).toFixed(1)} km | ${(d.routes[0].duration/3600).toFixed(1)} h`;
+            map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [e.lat, e.lon]]));
+        }
+    }
+    centrar();
+</script>
+</body>
+</html>

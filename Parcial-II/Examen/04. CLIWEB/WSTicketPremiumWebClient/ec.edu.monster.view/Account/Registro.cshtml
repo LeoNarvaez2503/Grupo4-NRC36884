@@ -1,0 +1,43 @@
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Registro de Cliente";
+}
+<div style="max-width:600px;margin:28px auto;">
+    <div class="card" style="border-top:4px solid var(--wc-green);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+                <span class="badge badge-green">FIFA 2026 &bull; NUEVA CUENTA</span>
+                <h2 style="margin:6px 0 0;color:var(--text-strong);">Registro de Nuevo Cliente</h2>
+            </div>
+            <div class="host-chips">
+                <img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="CAN" />
+                <img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="MEX" />
+                <img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="USA" />
+            </div>
+        </div>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-err">@ViewBag.Error</div>
+        }
+        <form method="post" action="/Account/Registro" class="grid-2">
+            <div><label>Cédula</label><input name="cedula" required /></div>
+            <div><label>Nombre</label><input name="nombre" required /></div>
+            <div><label>Apellido</label><input name="apellido" required /></div>
+            <div><label>Fecha Nacimiento (dd/MM/yyyy)</label><input name="fechaNacimiento" placeholder="15/05/1995" required /></div>
+            <div>
+                <label>Género</label>
+                <select name="genero">
+                    <option value="MASCULINO">MASCULINO</option>
+                    <option value="FEMENINO">FEMENINO</option>
+                </select>
+            </div>
+            <div><label>Teléfono</label><input name="telefono" /></div>
+            <div><label>Correo</label><input type="email" name="email" /></div>
+            <div><label>Contraseña</label><input type="password" name="password" required /></div>
+            <div style="grid-column:1/-1;display:flex;gap:10px;margin-top:8px;">
+                <button type="submit" class="btn btn-gold">CREAR CUENTA</button>
+                <a href="/Account/Login" class="btn btn-outline">VOLVER</a>
+            </div>
+        </form>
+    </div>
+</div>

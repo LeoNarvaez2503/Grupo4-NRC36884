@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ec.edu.monster.view.RegistroView"
+             Title="Registro de Cliente"
+             BackgroundColor="{DynamicResource BgColor}">
+    <Grid RowDefinitions="5,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
+            <BoxView Grid.Column="0" Color="#D80621" />
+            <BoxView Grid.Column="1" Color="#00843D" />
+            <BoxView Grid.Column="2" Color="#0047AB" />
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18" Spacing="12" MaximumWidthRequest="520">
+                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="FIFA 2026 • NUEVA CUENTA" FontSize="11" FontAttributes="Bold" TextColor="#00843D" />
+                        <Label Text="Registro de Nuevo Cliente" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource TextStrongColor}" />
+
+                        <Label Text="Cédula" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtCedula" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Nombre" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtNombre" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Apellido" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtApellido" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Fecha Nacimiento (dd/MM/yyyy)" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtFechaNac" Text="15/05/1995" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Género" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Picker x:Name="PckGenero" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>MASCULINO</x:String>
+                                    <x:String>FEMENINO</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+
+                        <Label Text="Teléfono" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtTelefono" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Correo" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtEmail" Keyboard="Email" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Label Text="Contraseña" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtPassword" IsPassword="True" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                        <Button Text="CREAR CUENTA" Clicked="OnCrearCuentaClicked"
+                                BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}"
+                                FontAttributes="Bold" CornerRadius="9" HeightRequest="44" />
+                        <Button Text="VOLVER" Clicked="OnVolverClicked"
+                                BackgroundColor="Transparent" TextColor="{DynamicResource OutlineColor}"
+                                BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" CornerRadius="9" HeightRequest="38" />
+                        <Label x:Name="LblMsg" TextColor="{DynamicResource ErrTextColor}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

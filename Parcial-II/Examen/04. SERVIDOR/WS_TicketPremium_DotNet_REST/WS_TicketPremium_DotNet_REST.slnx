@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="../../04. CLICON/WSTicketPremiumConsoleClient/WSTicketPremiumConsoleClient.csproj" />
+  <Project Path="../../04. CLIESC/WSTicketPremiumDesktopClient/WSTicketPremiumDesktopClient.csproj" />
+  <Project Path="../../04. CLIMOV/WSTicketPremiumMobileClient/WSTicketPremiumMobileClient.csproj" />
+  <Project Path="../../04. CLIWEB/WSTicketPremiumWebClient/WSTicketPremiumWebClient.csproj" />
+  <Project Path="../WS_Banco_DotNet_REST/WS_Banco_DotNet_REST.csproj" />
+  <Project Path="../WS_Fifa_DotNet_REST/WS_Fifa_DotNet_REST.csproj" />
+  <Project Path="WS_TicketPremium_DotNet_REST.csproj" />
+</Solution>

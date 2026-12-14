@@ -1,0 +1,193 @@
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Inicio";
+}
+@section Styles {
+<style>
+    .home-hero {
+        padding: 28px;
+        display: grid;
+        grid-template-columns: 1.05fr 1.15fr;
+        gap: 28px;
+        align-items: center;
+        background: var(--hero-bg);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+        position: relative;
+        overflow: hidden;
+    }
+    .home-hero::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 5px;
+        background: var(--wc-tricolor);
+    }
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 22px 0;
+    }
+    .kpi-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 10px;
+        text-align: center;
+    }
+    .kpi-num { font-size: 28px; font-weight: 900; line-height: 1.1; }
+    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .6px; margin-top: 3px; }
+
+    .mascot-showcase {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+    .mascot-showcase img.hero-art {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        display: block;
+    }
+    .mascot-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 14px;
+        background: var(--surface-alt);
+    }
+    .mascot-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+    }
+    .mascot-card.canada { border-top-color: #D80621; }
+    .mascot-card.mexico { border-top-color: #00843D; }
+    .mascot-card.usa { border-top-color: #0047AB; }
+    .mascot-head { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--text-strong); margin-bottom: 4px; }
+
+    .feature-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+    }
+    .feature-tile {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+    }
+    .feature-tile h4 { margin: 0 0 6px; font-size: 14px; color: var(--text-strong); }
+    .feature-tile p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    @@media (max-width: 960px) {
+        .home-hero { grid-template-columns: 1fr; }
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .mascot-cards { grid-template-columns: 1fr; }
+    }
+</style>
+}
+
+<div class="home-hero">
+    <div>
+        <div class="host-chips" style="margin-bottom:14px;">
+            <span class="host-chip" style="border-color:rgba(216,6,33,0.4);">
+                <img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="Canadá" /> CANADÁ
+            </span>
+            <span class="host-chip" style="border-color:rgba(0,132,61,0.4);">
+                <img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="México" /> MÉXICO
+            </span>
+            <span class="host-chip" style="border-color:rgba(0,71,171,0.4);">
+                <img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="EE. UU." /> ESTADOS UNIDOS
+            </span>
+        </div>
+
+        <h1 style="margin:0;font-size:40px;font-weight:900;line-height:1.06;letter-spacing:.5px;color:var(--text-strong);">
+            MUNDIAL DE FÚTBOL
+            <span style="display:block;background:var(--wc-tricolor);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">FIFA 2026 &bull; #WeAre26</span>
+        </h1>
+
+        <p style="color:var(--muted);font-size:15px;line-height:1.65;margin:14px 0 0;">
+            Vive la emoción del torneo más grande del planeta. Elige tus asientos frente a cada estadio real de Norteamérica con servicios <b>RESTful .NET</b>, <b>Core Bancario</b> y <b>Mashups en vivo</b>.
+        </p>
+
+        <div class="kpi-row">
+            <div class="kpi-box" style="border-top:3px solid #D80621;">
+                <div class="kpi-num" style="color:#D80621;">3</div>
+                <div class="kpi-lbl">PAÍSES SEDE</div>
+            </div>
+            <div class="kpi-box" style="border-top:3px solid #00843D;">
+                <div class="kpi-num" style="color:#00843D;">48</div>
+                <div class="kpi-lbl">SELECCIONES</div>
+            </div>
+            <div class="kpi-box" style="border-top:3px solid #0047AB;">
+                <div class="kpi-num" style="color:#0047AB;">104</div>
+                <div class="kpi-lbl">PARTIDOS</div>
+            </div>
+            <div class="kpi-box" style="border-top:3px solid var(--gold);">
+                <div class="kpi-num" style="color:var(--gold);">16</div>
+                <div class="kpi-lbl">ESTADIOS</div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/Partidos" class="btn btn-gold">&#9917; VER PARTIDOS Y BANDERAS</a>
+            <a href="/Mashups/Mapa" class="btn btn-outline">&#127758; MAPA DE ESTADIOS</a>
+            <a href="/Mashups/Divisas" class="btn btn-outline">&#128177; DIVISAS</a>
+        </div>
+    </div>
+
+    <div class="mascot-showcase">
+        <img src="/images/mascotas_fifa2026.jpg" alt="Mascotas oficiales FIFA World Cup 2026: Maple, Zayu y Clutch" class="hero-art" />
+        <div class="mascot-cards">
+            <div class="mascot-card canada">
+                <div class="mascot-head">
+                    <img src="https://flagcdn.com/w40/ca.png" class="flag-img flag-xs" alt="CAN" />
+                    <span>Maple&trade;</span>
+                </div>
+                <div style="color:var(--muted);line-height:1.4;">Alce canadiense &bull; Arquero oficial (#D80621)</div>
+            </div>
+            <div class="mascot-card mexico">
+                <div class="mascot-head">
+                    <img src="https://flagcdn.com/w40/mx.png" class="flag-img flag-xs" alt="MEX" />
+                    <span>Zayu&trade;</span>
+                </div>
+                <div style="color:var(--muted);line-height:1.4;">Jaguar mexicano &bull; Delantero estrella (#00843D)</div>
+            </div>
+            <div class="mascot-card usa">
+                <div class="mascot-head">
+                    <img src="https://flagcdn.com/w40/us.png" class="flag-img flag-xs" alt="USA" />
+                    <span>Clutch&trade;</span>
+                </div>
+                <div style="color:var(--muted);line-height:1.4;">Águila estadounidense &bull; Mediocampista (#0047AB)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="feature-strip">
+    <div class="feature-tile" style="border-left:4px solid #00843D;">
+        <h4>&#9989; Pago en Efectivo</h4>
+        <p>12% de descuento inmediato + IVA 15% con emisión instantánea de factura y boletos.</p>
+    </div>
+    <div class="feature-tile" style="border-left:4px solid #0047AB;">
+        <h4>&#127974; Crédito Directo Bancario</h4>
+        <p>Evaluación en vivo de las 4 reglas del Core Bancario, cupo máximo y tabla de amortización de 3 a 18 cuotas.</p>
+    </div>
+    <div class="feature-tile" style="border-left:4px solid #D80621;">
+        <h4>&#128241; Pago QR Instantáneo</h4>
+        <p>Generación de código QR con QRCoder, lectura de imagen con jsQR y débito automático bancario.</p>
+    </div>
+    <div class="feature-tile" style="border-left:4px solid var(--gold);">
+        <h4>&#127967; Estadios Reales &amp; Mashups</h4>
+        <p>Fotografía real de los 16 estadios sede, mapa interactivo de localidades, divisas Frankfurter y rutas OSRM.</p>
+    </div>
+</div>

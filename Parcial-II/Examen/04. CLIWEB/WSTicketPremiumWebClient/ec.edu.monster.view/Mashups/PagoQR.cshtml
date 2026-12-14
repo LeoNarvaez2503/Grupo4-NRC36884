@@ -1,0 +1,113 @@
+@model PagoQRPageVm
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Pagos QR (Mashup)";
+}
+<div class="hero-banner">
+    <h1>PAGOS CON CÓDIGO QR</h1>
+    <p>MASHUP QR &bull; GENERACIÓN QRCODER + LECTURA DE IMAGEN/CÁMARA + DÉBITO EN BANCO</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-err">@Model.Error</div>
+}
+
+@if (Model.CuentaBanco != null && Model.CuentaBanco.Encontrada)
+{
+    <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:5px solid var(--wc-green);">
+        <span><b>Cuenta Bancaria Asociada:</b> @Model.CuentaBanco.NumeroCuenta (@Model.CuentaBanco.TipoCuenta)</span>
+        <span class="text-ok" style="font-size:18px;font-weight:900;">Saldo: $@Model.CuentaBanco.Saldo.ToString("F2")</span>
+    </div>
+}
+
+<div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold);">1. Generar Código QR de Cobro</h3>
+        <form method="post" action="/Mashups/GenerarQR">
+            <div style="margin-bottom:10px;"><label>Establecimiento / Comercio</label><input name="comercio" value="TicketPremium FIFA 2026" required /></div>
+            <div style="margin-bottom:10px;"><label>Concepto</label><input name="concepto" value="Pago de localidades FIFA 2026" required /></div>
+            <div style="margin-bottom:14px;"><label>Monto (USD)</label><input type="number" step="0.01" name="monto" value="100.00" required /></div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">GENERAR CÓDIGO QR</button>
+        </form>
+
+        @if (Model.QrGenerado != null)
+        {
+            <div class="subpanel" style="margin-top:16px;border-color:var(--gold);text-align:center;">
+                <img src="data:image/png;base64,@Model.QrGenerado.ImagenQRBase64" width="170" height="170" style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);" />
+                <div style="margin-top:8px;font-size:12px;"><code>@Model.QrGenerado.CodigoQR</code></div>
+                <div class="text-gold" style="font-weight:800;">Monto: $@Model.QrGenerado.Monto.ToString("F2")</div>
+                <form method="post" action="/Mashups/ConfirmarQR" style="margin-top:10px;">
+                    <input type="hidden" name="codigoQR" value="@Model.QrGenerado.CodigoQR" />
+                    <button type="submit" class="btn btn-green btn-sm">PAGAR ESTE QR AHORA</button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold);">2. Escanear / Confirmar Pago QR</h3>
+        <form method="post" action="/Mashups/ConfirmarQR">
+            <div style="margin-bottom:10px;">
+                <label>Token / Código QR</label>
+                <input name="codigoQR" id="txtCodigoQR" placeholder="TP2026|..." required />
+            </div>
+            <div style="margin-bottom:12px;">
+                <label>Leer desde imagen QR (opcional, jsQR):</label>
+                <input type="file" accept="image/*" onchange="leerImagenQR(this)" />
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">CONFIRMAR Y DEBITAR PAGO QR</button>
+        </form>
+
+        @if (Model.Comprobante != null)
+        {
+            <div class="alert alert-ok" style="margin-top:16px;font-weight:500;">
+                <b>&#9989; COMPROBANTE ELECTRÓNICO QR</b><br/>
+                Operación Banco: <b>@Model.Comprobante.NumeroOperacionBanco</b><br/>
+                Comercio: @Model.Comprobante.Comercio<br/>
+                Monto debitado: <b>$@Model.Comprobante.Monto.ToString("F2")</b><br/>
+                Saldo restante: <b>$@Model.Comprobante.SaldoRestanteBanco.ToString("F2")</b><br/>
+                Fecha: @Model.Comprobante.Fecha
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card" style="overflow-x:auto;">
+    <h3 style="margin-top:0;color:var(--gold);">Historial de Pagos QR</h3>
+    <table>
+        <thead><tr><th>Fecha</th><th>Código QR</th><th>Comercio</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+        <tbody>
+        @foreach (var h in Model.Historial)
+        {
+            <tr>
+                <td>@h.Fecha</td><td><code>@h.CodigoQR</code></td><td>@h.Comercio</td><td>@h.Concepto</td><td>$@h.Monto.ToString("F2")</td>
+                <td><span class="badge @(h.Estado=="COMPLETADO"?"badge-green":"badge-gold")">@h.Estado</span></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+    function leerImagenQR(input) {
+        const file = input.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height);
+            if (code) document.getElementById('txtCodigoQR').value = code.data;
+            else alert('No se detectó un código QR válido en la imagen.');
+        };
+        img.src = URL.createObjectURL(file);
+    }
+</script>
+}

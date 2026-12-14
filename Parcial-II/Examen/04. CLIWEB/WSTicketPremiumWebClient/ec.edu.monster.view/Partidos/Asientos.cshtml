@@ -1,0 +1,561 @@
+@model AsientosPageVm
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = $"Asientos {Model.Partido.Codigo}";
+
+    var vipNorte = Model.Asientos.Where(a => a.LocalidadCodigo.EndsWith("-1")).ToList();
+    var vipSur = Model.Asientos.Where(a => a.LocalidadCodigo.EndsWith("-2")).ToList();
+    var tribuna = Model.Asientos.Where(a => a.LocalidadCodigo.EndsWith("-3")).ToList();
+    var genNorte = Model.Asientos.Where(a => a.LocalidadCodigo.EndsWith("-4")).ToList();
+    var genSur = Model.Asientos.Where(a => a.LocalidadCodigo.EndsWith("-5")).ToList();
+
+    string? flagLocal = FifaVisualHelper.ObtenerBanderaUrl(Model.Partido.EquipoLocal, 160);
+    string? flagVis = FifaVisualHelper.ObtenerBanderaUrl(Model.Partido.EquipoVisitante, 160);
+    string flagSede = FifaVisualHelper.ObtenerBanderaSedeUrl(Model.Partido.PaisCodigo, 40);
+    string imgEstadio = FifaVisualHelper.ObtenerImagenEstadio(Model.Partido.EstadioCodigo);
+    string capEstadio = FifaVisualHelper.ObtenerCapacidadEstadio(Model.Partido.EstadioCodigo);
+    string destEstadio = FifaVisualHelper.ObtenerDestacadoEstadio(Model.Partido.EstadioCodigo);
+    string hostColor = FifaVisualHelper.ObtenerColorPaisSede(Model.Partido.PaisCodigo);
+}
+@section Styles {
+<style>
+    .match-scoreboard {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 16px;
+        border-top: 4px solid @hostColor;
+        background: var(--hero-bg);
+    }
+    .scoreboard-teams {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .scoreboard-side {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        font-weight: 900;
+        color: var(--text-strong);
+    }
+    .scoreboard-vs {
+        background: var(--wc-tricolor);
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 900;
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+    .stadium-wrap {
+        display: grid;
+        grid-template-columns: 2.05fr 1.05fr;
+        gap: 18px;
+        align-items: start;
+    }
+    .stadium-board {
+        background: var(--stadium-board-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+    }
+    .legend {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-bottom: 14px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+        flex-wrap: wrap;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
+    .stadium-grid {
+        display: grid;
+        grid-template-columns: 112px 1fr 112px;
+        gap: 10px;
+        align-items: stretch;
+    }
+    .zone-box {
+        border: 1px solid var(--border-strong);
+        border-radius: 11px;
+        padding: 8px;
+        background: var(--zone-bg);
+    }
+    .zone-title {
+        font-size: 10px;
+        font-weight: 900;
+        color: var(--gold);
+        text-align: center;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+    .seats-grid { display: grid; gap: 3px; }
+    .seats-14 { grid-template-columns: repeat(14, 1fr); }
+    .seats-10 { grid-template-columns: repeat(10, 1fr); }
+    .seats-v { grid-template-columns: repeat(2, 1fr); }
+    .seat {
+        border: 1px solid rgba(15, 23, 42, 0.16);
+        border-radius: 4px;
+        height: 23px;
+        font-size: 9px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform .1s ease, filter .1s ease;
+    }
+    .seat.LIBRE { background: #00843D; }
+    .seat.LIBRE:hover { transform: scale(1.14); filter: brightness(1.12); box-shadow: 0 2px 6px rgba(0,132,61,0.45); }
+    .seat.RESERVADO { background: #D97706; }
+    .seat.COMPRADO { background: #D80621; }
+    .seat.SELECCIONADO { background: #F5C518; color: #0B1221; border-color: #0B1221; }
+
+    .pitch {
+        background: linear-gradient(180deg, #0D6B33 0%, #15803D 50%, #0D6B33 100%);
+        border: 2px solid #86EFAC;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 224px;
+        position: relative;
+        box-shadow: inset 0 0 24px rgba(0,0,0,0.25);
+    }
+
+    /* Tarjeta de Estadio Real a lado del mapa */
+    .side-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .real-stadium-card {
+        padding: 0;
+        overflow: hidden;
+        border-top: 4px solid @hostColor;
+    }
+    .real-stadium-photo-wrap {
+        position: relative;
+        height: 215px;
+        overflow: hidden;
+        cursor: zoom-in;
+        background: var(--surface-alt);
+    }
+    .real-stadium-photo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .35s ease;
+    }
+    .real-stadium-photo-wrap:hover img {
+        transform: scale(1.04);
+    }
+    .real-stadium-photo-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(7,13,25,0.45) 0%, transparent 45%, rgba(7,13,25,0.82) 100%);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .real-stadium-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(7, 13, 25, 0.80);
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        width: fit-content;
+    }
+    .real-stadium-bottom {
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 8px;
+    }
+    .real-stadium-info {
+        padding: 12px 16px 14px;
+        font-size: 12px;
+    }
+    .real-stadium-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .real-stat {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 9px;
+    }
+    .real-stat small { display: block; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .real-stat b { color: var(--text-strong); font-size: 12px; }
+
+    .loc-chip {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 13px;
+        font-size: 12px;
+    }
+
+    .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.78);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .modal-box {
+        background: var(--surface);
+        color: var(--text);
+        border: 2px solid var(--gold);
+        border-radius: 14px;
+        padding: 22px;
+        max-width: 480px;
+        width: 94%;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .modal-photo-box {
+        background: var(--surface);
+        border: 2px solid var(--border-strong);
+        border-radius: 16px;
+        overflow: hidden;
+        max-width: 820px;
+        width: 95%;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    @@media (max-width: 1040px) {
+        .stadium-wrap { grid-template-columns: 1fr; }
+        .stadium-grid { grid-template-columns: 1fr; }
+    }
+</style>
+}
+
+<div class="card match-scoreboard">
+    <div class="scoreboard-teams">
+        <span class="badge badge-gold">@Model.Partido.Codigo</span>
+        <div class="scoreboard-side">
+            @if (flagLocal != null)
+            {
+                <img src="@flagLocal" alt="Bandera @Model.Partido.EquipoLocal" class="flag-img flag-lg" />
+            }
+            else
+            {
+                <span class="flag-ko lg">&#127942;</span>
+            }
+            <span>@Model.Partido.EquipoLocal</span>
+        </div>
+
+        <span class="scoreboard-vs">VS</span>
+
+        <div class="scoreboard-side">
+            <span>@Model.Partido.EquipoVisitante</span>
+            @if (flagVis != null)
+            {
+                <img src="@flagVis" alt="Bandera @Model.Partido.EquipoVisitante" class="flag-img flag-lg" />
+            }
+            else
+            {
+                <span class="flag-ko lg">&#127942;</span>
+            }
+        </div>
+    </div>
+
+    <div style="text-align:right;font-size:13px;">
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+            <img src="@flagSede" class="flag-img flag-xs" alt="@Model.Partido.PaisCodigo" />
+            <b style="color:var(--gold);font-size:15px;">@Model.Partido.EstadioNombre</b>
+        </div>
+        <div style="color:var(--muted);margin-top:2px;">@Model.Partido.Ciudad (@Model.Partido.PaisCodigo) &bull; <b>@Model.Partido.FechaHora</b></div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+    <div style="font-size:12px;color:var(--gold);font-weight:900;margin-bottom:8px;letter-spacing:.5px;">LOCALIDADES DISPONIBLES (DESDE WS FIFA)</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        @foreach (var l in Model.Localidades)
+        {
+            <div class="loc-chip">
+                <b>@l.Descripcion</b> &bull; <span class="text-gold" style="font-weight:800;">$@l.PrecioBase.ToString("F2")</span> &bull;
+                <span class="text-ok" style="font-weight:800;">@l.Disponibilidad libres</span>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="stadium-wrap">
+    <div class="stadium-board">
+        <div class="legend">
+            <span><i class="dot" style="background:#00843D;"></i> Libre (Click para elegir)</span>
+            <span><i class="dot" style="background:#F5C518;border:1px solid #0B1221;"></i> Seleccionado</span>
+            <span><i class="dot" style="background:#D97706;"></i> Reservado (Inspeccionar)</span>
+            <span><i class="dot" style="background:#D80621;"></i> Comprado (Ver Factura/Ocupante)</span>
+        </div>
+
+        <!-- Cabecera General Norte -->
+        <div class="zone-box" style="margin-bottom:10px;">
+            <div class="zone-title">General Cabecera Norte ($100.00)</div>
+            <div class="seats-grid seats-14">
+                @foreach (var a in genNorte)
+                {
+                    <button type="button" class="seat @a.Estado" data-codigo="@a.Codigo" data-loc="@a.LocalidadCodigo" data-locname="@a.DescripcionLocalidad" data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-estado="@a.Estado" title="@a.Codigo (@a.Estado)">@a.Fila@a.Numero</button>
+                }
+            </div>
+        </div>
+
+        <!-- Centro: Palco VIP Norte | Cancha | Palco VIP Sur -->
+        <div class="stadium-grid" style="margin-bottom:10px;">
+            <div class="zone-box">
+                <div class="zone-title">Palco VIP Norte ($450)</div>
+                <div class="seats-grid seats-v">
+                    @foreach (var a in vipNorte)
+                    {
+                        <button type="button" class="seat @a.Estado" data-codigo="@a.Codigo" data-loc="@a.LocalidadCodigo" data-locname="@a.DescripcionLocalidad" data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-estado="@a.Estado" title="@a.Codigo (@a.Estado)">@a.Fila@a.Numero</button>
+                    }
+                </div>
+            </div>
+
+            <div class="pitch">
+                <svg viewBox="0 0 400 220" width="100%" height="200">
+                    <rect x="10" y="10" width="380" height="200" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2" />
+                    <line x1="200" y1="10" x2="200" y2="210" stroke="rgba(255,255,255,0.82)" stroke-width="2" />
+                    <circle cx="200" cy="110" r="36" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2" />
+                    <circle cx="200" cy="110" r="3.5" fill="#fff" />
+                    <rect x="10" y="55" width="52" height="110" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2" />
+                    <rect x="338" y="55" width="52" height="110" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2" />
+                    <text x="200" y="108" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="bold">FIFA 2026</text>
+                    <text x="200" y="125" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="10" font-weight="bold">#WeAre26</text>
+                </svg>
+            </div>
+
+            <div class="zone-box">
+                <div class="zone-title">Palco VIP Sur ($450)</div>
+                <div class="seats-grid seats-v">
+                    @foreach (var a in vipSur)
+                    {
+                        <button type="button" class="seat @a.Estado" data-codigo="@a.Codigo" data-loc="@a.LocalidadCodigo" data-locname="@a.DescripcionLocalidad" data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-estado="@a.Estado" title="@a.Codigo (@a.Estado)">@a.Fila@a.Numero</button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Tribuna Lateral -->
+        <div class="zone-box" style="margin-bottom:10px;">
+            <div class="zone-title">Tribuna Lateral ($250.00)</div>
+            <div class="seats-grid seats-14">
+                @foreach (var a in tribuna)
+                {
+                    <button type="button" class="seat @a.Estado" data-codigo="@a.Codigo" data-loc="@a.LocalidadCodigo" data-locname="@a.DescripcionLocalidad" data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-estado="@a.Estado" title="@a.Codigo (@a.Estado)">@a.Fila@a.Numero</button>
+                }
+            </div>
+        </div>
+
+        <!-- General Cabecera Sur -->
+        <div class="zone-box">
+            <div class="zone-title">General Cabecera Sur ($100.00)</div>
+            <div class="seats-grid seats-14">
+                @foreach (var a in genSur)
+                {
+                    <button type="button" class="seat @a.Estado" data-codigo="@a.Codigo" data-loc="@a.LocalidadCodigo" data-locname="@a.DescripcionLocalidad" data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-estado="@a.Estado" title="@a.Codigo (@a.Estado)">@a.Fila@a.Numero</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="side-stack">
+        <!-- Vista del Estadio Real al lado del mapa interactivo -->
+        <div class="card real-stadium-card">
+            <div class="real-stadium-photo-wrap" onclick="abrirFotoEstadio()" title="Clic para ampliar foto del estadio real">
+                <img src="@imgEstadio" alt="Fotografía real de @Model.Partido.EstadioNombre" />
+                <div class="real-stadium-photo-overlay">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <span class="real-stadium-tag">&#127967; ESTADIO REAL SEDE</span>
+                        <span class="real-stadium-tag">
+                            <img src="@flagSede" class="flag-img flag-xs" alt="@Model.Partido.PaisCodigo" style="border:none;box-shadow:none;" />
+                            @Model.Partido.PaisCodigo
+                        </span>
+                    </div>
+                    <div class="real-stadium-bottom">
+                        <div>
+                            <div style="font-size:17px;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,0.85);">@Model.Partido.EstadioNombre</div>
+                            <div style="font-size:11px;opacity:.92;">@Model.Partido.Ciudad</div>
+                        </div>
+                        <span style="background:rgba(255,255,255,0.2);backdrop-filter:blur(4px);padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;">&#128269; Ampliar</span>
+                    </div>
+                </div>
+            </div>
+            <div class="real-stadium-info">
+                <div style="color:var(--muted);line-height:1.45;">@destEstadio</div>
+                <div class="real-stadium-stats">
+                    <div class="real-stat">
+                        <small>Capacidad FIFA</small>
+                        <b>@capEstadio personas</b>
+                    </div>
+                    <div class="real-stat">
+                        <small>Código Sede</small>
+                        <b>@Model.Partido.EstadioCodigo (@Model.Partido.PaisCodigo)</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selección y carrito -->
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--gold);">&#128722; TUS ENTRADAS SELECCIONADAS</h3>
+            <div id="listaSel" style="font-size:13px;color:var(--muted);min-height:68px;">
+                Haz clic en los asientos verdes del estadio para seleccionarlos.
+            </div>
+            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+                <label>Nombre de quien ocupará el asiento:</label>
+                <input id="txtOcupanteNom" placeholder="Nombre completo del ocupante" style="margin:0 0 10px;" />
+                <label>Cédula del ocupante:</label>
+                <input id="txtOcupanteCed" placeholder="Cédula del ocupante" style="margin:0 0 12px;" />
+                <div style="display:flex;justify-content:space-between;font-weight:900;font-size:16px;margin-bottom:12px;">
+                    <span>Subtotal selección:</span>
+                    <span id="lblSub" class="text-gold">$0.00</span>
+                </div>
+                <button type="button" id="btnAgregarCarrito" class="btn btn-gold" style="width:100%;" onclick="confirmarSeleccion()">RESERVAR Y AGREGAR AL CARRITO</button>
+                <a href="/Carrito" class="btn btn-outline" style="width:100%;margin-top:8px;">IR A FACTURACIÓN (@Model.Carrito.Count)</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Inspector Mashup Asiento -->
+<div class="modal-bg" id="modalOcupante" onclick="if(event.target===this)cerrarModal()">
+    <div class="modal-box">
+        <h3 style="margin-top:0;color:var(--gold);">Detalle de Localidad (Mashup Estadio)</h3>
+        <div id="modalBody" style="font-size:13px;line-height:1.7;"></div>
+        <div style="margin-top:14px;text-align:right;">
+            <button type="button" class="btn btn-gold btn-sm" onclick="cerrarModal()">CERRAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ampliar Fotografía Estadio Real -->
+<div class="modal-bg" id="modalFotoEstadio" onclick="if(event.target===this)cerrarFotoEstadio()">
+    <div class="modal-photo-box">
+        <img src="@imgEstadio" alt="@Model.Partido.EstadioNombre" style="width:100%;max-height:70vh;object-fit:cover;display:block;" />
+        <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+                <b style="font-size:16px;color:var(--text-strong);">@Model.Partido.EstadioNombre</b>
+                <div style="font-size:12px;color:var(--muted);">@Model.Partido.Ciudad (@Model.Partido.PaisCodigo) &bull; Capacidad @capEstadio &bull; @destEstadio</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="cerrarFotoEstadio()">CERRAR</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const seleccionados = new Map();
+    document.querySelectorAll('.seat').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const estado = btn.dataset.estado;
+            const cod = btn.dataset.codigo;
+            if (estado !== 'LIBRE') {
+                const resp = await fetch('/Partidos/DetalleOcupante?codigoAsiento=' + encodeURIComponent(cod));
+                const d = await resp.json();
+                document.getElementById('modalBody').innerHTML = `
+                    <div><b>Asiento:</b> ${d.asientoCodigo}</div>
+                    <div><b>Estado:</b> <span class="badge badge-gold">${d.estado}</span></div>
+                    <div><b>Partido:</b> ${d.partido}</div>
+                    <div><b>Localidad:</b> ${d.localidad} ($${Number(d.precioUnitario).toFixed(2)})</div>
+                    <hr style="border-color:var(--border);"/>
+                    <div><b># Factura:</b> ${d.facturaNumero || 'Reserva sin factura'}</div>
+                    <div><b>Fecha compra:</b> ${d.fechaCompra || '-'}</div>
+                    <div><b>Cliente comprador:</b> ${d.clienteComprador || '-'} (${d.cedulaComprador || '-'})</div>
+                    <div><b>Quién está sentado:</b> <span class="text-gold" style="font-weight:800;">${d.nombreOcupante || '-'}</span> (${d.cedulaOcupante || '-'})</div>
+                    <div style="margin-top:8px;color:var(--muted);">${d.mensaje}</div>
+                `;
+                document.getElementById('modalOcupante').style.display = 'flex';
+                return;
+            }
+            if (seleccionados.has(cod)) {
+                seleccionados.delete(cod);
+                btn.classList.remove('SELECCIONADO');
+                btn.classList.add('LIBRE');
+            } else {
+                seleccionados.set(cod, {
+                    partidoCodigo: '@Model.Partido.Codigo',
+                    partidoNombre: '@Html.Raw(Model.Partido.EquipoLocal + " vs " + Model.Partido.EquipoVisitante)',
+                    estadioNombre: '@Html.Raw(Model.Partido.EstadioNombre)',
+                    fechaPartido: '@Model.Partido.FechaHora',
+                    localidadCodigo: btn.dataset.loc,
+                    localidadNombre: btn.dataset.locname,
+                    asientoCodigo: cod,
+                    precioUnitario: parseFloat(btn.dataset.precio)
+                });
+                btn.classList.remove('LIBRE');
+                btn.classList.add('SELECCIONADO');
+            }
+            renderSel();
+        });
+    });
+
+    function renderSel() {
+        const cont = document.getElementById('listaSel');
+        if (seleccionados.size === 0) {
+            cont.innerHTML = 'Haz clic en los asientos verdes del estadio para seleccionarlos.';
+            document.getElementById('lblSub').textContent = '$0.00';
+            return;
+        }
+        let html = '';
+        let total = 0;
+        seleccionados.forEach(it => {
+            total += it.precioUnitario;
+            html += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);color:var(--text);">
+                <span><b>${it.asientoCodigo}</b><br/><small style="color:var(--muted);">${it.localidadNombre}</small></span>
+                <span class="text-gold" style="font-weight:800;">$${it.precioUnitario.toFixed(2)}</span>
+            </div>`;
+        });
+        cont.innerHTML = html;
+        document.getElementById('lblSub').textContent = '$' + total.toFixed(2);
+    }
+
+    async function confirmarSeleccion() {
+        if (seleccionados.size === 0) { alert('Seleccione al menos un asiento libre.'); return; }
+        const nomOc = document.getElementById('txtOcupanteNom').value.trim();
+        const cedOc = document.getElementById('txtOcupanteCed').value.trim();
+        const payload = Array.from(seleccionados.values()).map(x => ({
+            ...x,
+            nombreOcupante: nomOc,
+            cedulaOcupante: cedOc
+        }));
+        const resp = await fetch('/Partidos/AgregarCarrito', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        if (!res.ok) { alert(res.msg); return; }
+        window.location.href = '/Carrito';
+    }
+
+    function cerrarModal() { document.getElementById('modalOcupante').style.display = 'none'; }
+    function abrirFotoEstadio() { document.getElementById('modalFotoEstadio').style.display = 'flex'; }
+    function cerrarFotoEstadio() { document.getElementById('modalFotoEstadio').style.display = 'none'; }
+</script>
+}

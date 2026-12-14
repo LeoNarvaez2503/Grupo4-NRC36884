@@ -1,0 +1,275 @@
+@model CarritoPageVm
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Facturación y Carrito";
+    decimal sub = Model.Subtotal;
+    decimal descEf = Math.Round(sub * 0.12m, 2);
+    decimal ivaEf = Math.Round((sub - descEf) * 0.15m, 2);
+    decimal totEf = sub - descEf + ivaEf;
+    decimal ivaOtros = Math.Round(sub * 0.15m, 2);
+    decimal totOtros = sub + ivaOtros;
+}
+<div class="hero-banner">
+    <h1>FACTURACIÓN</h1>
+    <p>COMPLETA TU COMPRA MULTI-PARTIDO &bull; EFECTIVO (-12%) &bull; CRÉDITO DIRECTO &bull; PAGO QR</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMensaje))
+{
+    <div class="alert alert-err">@Model.ErrorMensaje</div>
+}
+
+@if (Model.FacturaGenerada != null)
+{
+    var f = Model.FacturaGenerada;
+    <div class="card" style="border-color:var(--green);border-left:5px solid var(--green);margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+                <span class="badge badge-green">COMPRA CONFIRMADA</span>
+                <h2 style="margin:6px 0 2px;color:var(--gold);">Factura #@f.NumeroFactura</h2>
+                <div style="font-size:13px;color:var(--muted);">Fecha: @f.Fecha &bull; Cliente: @f.ClienteNombre (@f.ClienteCedula) &bull; Método: <b>@f.MetodoPago</b></div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:13px;color:var(--muted);">Subtotal: $@f.Subtotal.ToString("F2") | Descuento: -$@f.Descuento.ToString("F2") | IVA 15%: $@f.Iva.ToString("F2")</div>
+                <div style="font-size:26px;font-weight:900;color:var(--gold);">TOTAL: $@f.Total.ToString("F2")</div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(f.ImagenQRBase64))
+        {
+            <div class="subpanel" style="margin-top:16px;display:flex;gap:18px;align-items:center;">
+                <img src="data:image/png;base64,@f.ImagenQRBase64" width="120" height="120" style="background:#fff;padding:6px;border-radius:8px;border:1px solid var(--border);" />
+                <div style="font-size:13px;">
+                    <b>Comprobante de Pago QR</b><br/>
+                    Token: <code>@f.CodigoQR</code><br/>
+                    Operación Banco: <b>@f.NumeroOperacionBanco</b>
+                </div>
+            </div>
+        }
+
+        @if (f.TablaAmortizacion.Count > 0)
+        {
+            <h3 style="color:var(--gold);margin-top:18px;">Tabla de Amortización — Crédito #@f.CreditoCodigo (16.5% anual)</h3>
+            <table>
+                <thead><tr><th># Cuota</th><th>Valor Cuota</th><th>Interés Pagado</th><th>Capital Pagado</th><th>Saldo</th><th>Fecha Pago</th></tr></thead>
+                <tbody>
+                @foreach (var c in f.TablaAmortizacion)
+                {
+                    <tr><td>@c.NumeroCuota</td><td>$@c.ValorCuota.ToString("F2")</td><td>$@c.InteresPagado.ToString("F2")</td><td>$@c.CapitalPagado.ToString("F2")</td><td><b>$@c.Saldo.ToString("F2")</b></td><td>@c.FechaPago</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/Compras" class="btn btn-gold">VER MIS COMPRAS</a>
+            <a href="/Partidos" class="btn btn-outline">SEGUIR COMPRANDO</a>
+        </div>
+    </div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="card" style="text-align:center;padding:54px 20px;">
+        <div style="font-size:44px;margin-bottom:10px;">&#127915;</div>
+        <h2 style="margin:0 0 8px;color:var(--text-strong);">TU CARRITO ESTÁ VACÍO</h2>
+        <p style="color:var(--muted);margin-bottom:18px;">Selecciona partidos y asientos antes de continuar.</p>
+        <a href="/Partidos" class="btn btn-gold">BUSCAR PARTIDOS</a>
+    </div>
+}
+else
+{
+    <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:start;">
+        <div>
+            <div class="card" style="margin-bottom:18px;">
+                <h3 style="margin-top:0;color:var(--gold);">DATOS DEL CLIENTE COMPRADOR</h3>
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <input type="text" id="txtCedulaBuscar" value="@Model.Usuario.Cedula" placeholder="Ingrese cédula del cliente" />
+                    <button type="button" class="btn btn-outline" onclick="buscarCliente()">BUSCAR</button>
+                </div>
+                <div id="infoCliente" class="text-ok" style="margin-top:8px;font-size:13px;font-weight:700;">
+                    Cliente: <b>@Model.Usuario.NombreCompleto</b> (Cédula: @Model.Usuario.Cedula)
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h3 style="margin:0;color:var(--gold);">RESUMEN DE ENTRADAS (@Model.Items.Count)</h3>
+                    <form method="post" action="/Carrito/Vaciar">
+                        <button type="submit" class="btn btn-danger btn-sm">VACIAR CARRITO</button>
+                    </form>
+                </div>
+                @foreach (var it in Model.Items)
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+                        <div>
+                            <div style="font-weight:800;color:var(--text-strong);">@it.PartidoNombre <span class="badge badge-gold">@it.PartidoCodigo</span></div>
+                            <div style="font-size:12px;color:var(--muted);">@it.EstadioNombre | @it.FechaPartido | @it.LocalidadNombre — Asiento <b>@it.AsientoCodigo</b></div>
+                            <div style="font-size:12px;color:var(--gold);font-weight:700;">Ocupante: @it.NombreOcupante (@it.CedulaOcupante)</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span style="font-weight:900;color:var(--gold);">$@it.PrecioUnitario.ToString("F2")</span>
+                            <form method="post" action="/Carrito/Quitar">
+                                <input type="hidden" name="asientoCodigo" value="@it.AsientoCodigo" />
+                                <button type="submit" class="btn btn-danger btn-sm">&#128465;</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                <div style="margin-top:12px;"><a href="/Partidos" class="btn btn-outline btn-sm">+ AGREGAR OTRO PARTIDO</a></div>
+            </div>
+
+            <!-- Panel Evaluacion Credito & QR -->
+            <div class="card" id="panelCredito" style="display:none;margin-bottom:18px;">
+                <h3 style="margin-top:0;color:var(--gold);">MÓDULO DE CRÉDITO DIRECTO (CORE BANCARIO RESTful)</h3>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                    <button type="button" class="btn btn-gold btn-sm" onclick="evaluarCredito()">VERIFICAR 4 REGLAS Y CUPO</button>
+                    <label style="margin:0;">Plazo (3-18 meses):</label>
+                    <select id="selPlazo" style="width:120px;" onchange="simularTabla()">
+                        @for (int m = 3; m <= 18; m++) { <option value="@m" selected="@(m == 6)">@m meses</option> }
+                    </select>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="simularTabla()">CALCULAR AMORTIZACIÓN</button>
+                </div>
+                <div id="resCredito" style="font-size:13px;margin-bottom:10px;"></div>
+                <div id="tablaAmortPreview"></div>
+            </div>
+
+            <div class="card" id="panelQR" style="display:none;">
+                <h3 style="margin-top:0;color:var(--gold);">PAGO MEDIANTE CÓDIGO QR (MASHUP)</h3>
+                <button type="button" class="btn btn-gold btn-sm" onclick="generarQR()">GENERAR CÓDIGO QR DE PAGO</button>
+                <div id="qrPreview" style="margin-top:12px;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;color:var(--gold);">TOTAL A PAGAR</h3>
+            <form method="post" action="/Carrito/Pagar" id="frmPagar">
+                <input type="hidden" name="clienteCedula" id="hidCedula" value="@Model.Usuario.Cedula" />
+                <input type="hidden" name="plazoMeses" id="hidPlazo" value="6" />
+                <input type="hidden" name="codigoQR" id="hidCodigoQR" value="" />
+
+                <div style="margin-bottom:14px;">
+                    <label>Forma de pago:</label>
+                    <select name="metodoPago" id="selMetodo" onchange="cambiarMetodo()">
+                        <option value="EFECTIVO">Efectivo (12% Descuento + IVA 15%)</option>
+                        <option value="CREDITO">Crédito Directo (Core Bancario 16.5% anual)</option>
+                        <option value="QR">Pago QR (Débito Bancario Instantáneo)</option>
+                    </select>
+                </div>
+
+                <div style="font-size:14px;line-height:2;">
+                    <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><b>$@sub.ToString("F2")</b></div>
+                    <div style="display:flex;justify-content:space-between;" id="rowDesc"><span>Descuento (12%):</span><b class="text-ok">-$@descEf.ToString("F2")</b></div>
+                    <div style="display:flex;justify-content:space-between;"><span>IVA (15%):</span><b id="lblIva">$@ivaEf.ToString("F2")</b></div>
+                    <hr style="border-color:var(--border);" />
+                    <div style="display:flex;justify-content:space-between;font-size:24px;font-weight:900;">
+                        <span>Total:</span><span class="text-gold" id="lblTotal">$@totEf.ToString("F2")</span>
+                    </div>
+                </div>
+
+                <div class="subpanel" style="margin-top:14px;font-size:12px;">
+                    <div style="color:var(--gold);font-weight:800;margin-bottom:6px;">Conversor Rápido (Frankfurter API v2)</div>
+                    <div style="display:flex;gap:6px;">
+                        <select id="selDivisa" onchange="convertirTotal()">
+                            <option value="EUR">EUR (Euro)</option>
+                            <option value="MXN">MXN (Peso Mexicano)</option>
+                            <option value="CAD">CAD (Dólar Canadiense)</option>
+                            <option value="GBP">GBP (Libra)</option>
+                        </select>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="convertirTotal()">VER</button>
+                    </div>
+                    <div id="lblDivisa" style="margin-top:6px;color:var(--text);"></div>
+                </div>
+
+                <button type="submit" class="btn btn-gold" style="width:100%;margin-top:16px;padding:14px;">PAGAR AHORA</button>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+    const totEf = @totEf.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    const ivaEf = @ivaEf.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    const totOtros = @totOtros.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    const ivaOtros = @ivaOtros.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    function totalActual() {
+        const m = document.getElementById('selMetodo')?.value || 'EFECTIVO';
+        return m === 'EFECTIVO' ? totEf : totOtros;
+    }
+
+    function cambiarMetodo() {
+        const m = document.getElementById('selMetodo').value;
+        document.getElementById('rowDesc').style.display = m === 'EFECTIVO' ? 'flex' : 'none';
+        document.getElementById('lblIva').textContent = '$' + (m === 'EFECTIVO' ? ivaEf : ivaOtros).toFixed(2);
+        document.getElementById('lblTotal').textContent = '$' + totalActual().toFixed(2);
+        document.getElementById('panelCredito').style.display = m === 'CREDITO' ? 'block' : 'none';
+        document.getElementById('panelQR').style.display = m === 'QR' ? 'block' : 'none';
+    }
+
+    async function buscarCliente() {
+        const ced = document.getElementById('txtCedulaBuscar').value.trim();
+        const r = await fetch('/Carrito/BuscarCliente?cedula=' + encodeURIComponent(ced));
+        const d = await r.json();
+        if (!d.encontrado) {
+            document.getElementById('infoCliente').innerHTML = `<span class="text-err">${d.msg}</span>`;
+            return;
+        }
+        document.getElementById('hidCedula').value = d.cedula;
+        document.getElementById('infoCliente').innerHTML = `Cliente: <b>${d.nombre}</b> (Cédula: ${d.cedula})`;
+    }
+
+    async function evaluarCredito() {
+        const ced = document.getElementById('hidCedula').value;
+        const r = await fetch('/Carrito/EvaluarCredito?cedula=' + encodeURIComponent(ced));
+        const d = await r.json();
+        const cls = d.esSujetoCredito ? 'alert-ok' : 'alert-err';
+        document.getElementById('resCredito').innerHTML = `
+            <div class="alert ${cls}">
+                <b>${d.mensaje}</b><br/>
+                <small>${d.detalleReglas}</small><br/>
+                <small>Prom. Depósitos 3M: $${Number(d.promedioDepositos3M).toFixed(2)} | Prom. Retiros 3M: $${Number(d.promedioRetiros3M).toFixed(2)} | Cupo Máx (30%*6): <b>$${Number(d.montoMaximoAprobado).toFixed(2)}</b></small>
+            </div>`;
+        if (d.esSujetoCredito) simularTabla();
+    }
+
+    async function simularTabla() {
+        const plazo = document.getElementById('selPlazo').value;
+        document.getElementById('hidPlazo').value = plazo;
+        const r = await fetch(`/Carrito/SimularAmortizacion?monto=${totalActual()}&plazo=${plazo}`);
+        const rows = await r.json();
+        let html = '<table><thead><tr><th>#</th><th>Cuota</th><th>Interés</th><th>Capital</th><th>Saldo</th></tr></thead><tbody>';
+        rows.forEach(c => {
+            html += `<tr><td>${c.numeroCuota}</td><td>$${c.valorCuota.toFixed(2)}</td><td>$${c.interesPagado.toFixed(2)}</td><td>$${c.capitalPagado.toFixed(2)}</td><td><b>$${c.saldo.toFixed(2)}</b></td></tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('tablaAmortPreview').innerHTML = html;
+    }
+
+    async function generarQR() {
+        const ced = document.getElementById('hidCedula').value;
+        const r = await fetch(`/Carrito/GenerarQRCarrito?cedula=${encodeURIComponent(ced)}&monto=${totalActual()}`);
+        const d = await r.json();
+        if (!d.exito) { alert(d.mensaje); return; }
+        document.getElementById('hidCodigoQR').value = d.codigoQR;
+        document.getElementById('qrPreview').innerHTML = `
+            <div class="subpanel" style="display:flex;gap:14px;align-items:center;">
+                <img src="data:image/png;base64,${d.imagenQRBase64}" width="130" height="130" style="background:#fff;padding:6px;border-radius:8px;border:1px solid var(--border);" />
+                <div style="font-size:12px;">
+                    <b>Código listo:</b><br/><code>${d.codigoQR}</code><br/>
+                    <span>Monto: $${Number(d.monto).toFixed(2)}</span><br/>
+                    <span class="text-ok" style="font-weight:700;">Ahora presione PAGAR AHORA para debitar de su cuenta bancaria.</span>
+                </div>
+            </div>`;
+    }
+
+    async function convertirTotal() {
+        const dest = document.getElementById('selDivisa').value;
+        const r = await fetch(`/Mashups/ConvertirJson?origen=USD&destino=${dest}&monto=${totalActual()}`);
+        const d = await r.json();
+        document.getElementById('lblDivisa').innerHTML = d.exito
+            ? `<b>${d.montoConvertido.toFixed(2)} ${d.destino}</b> (Tasa: ${d.tasa} &bull; ${d.fuente})`
+            : d.mensaje;
+    }
+</script>
+}

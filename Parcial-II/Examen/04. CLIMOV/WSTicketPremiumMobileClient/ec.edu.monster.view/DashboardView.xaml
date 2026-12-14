@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ec.edu.monster.view.DashboardView"
+             Title="TicketPremium FIFA 2026"
+             BackgroundColor="{DynamicResource BgColor}">
+    <Grid RowDefinitions="5,Auto,Auto,*">
+        <!-- Cinta tricolor oficial FIFA 2026 (#WeAre26) -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
+            <BoxView Grid.Column="0" Color="#D80621" />
+            <BoxView Grid.Column="1" Color="#00843D" />
+            <BoxView Grid.Column="2" Color="#0047AB" />
+        </Grid>
+
+        <!-- Barra superior -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Padding="12,8" ColumnSpacing="8" BackgroundColor="{DynamicResource SurfaceColor}">
+            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                <Label Text="⚽ TICKET PREMIUM #WeAre26" FontAttributes="Bold" FontSize="14" TextColor="{DynamicResource TextStrongColor}" />
+                <Label x:Name="LblUsuario" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" FontSize="11" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" x:Name="BtnTheme" Text="🌙 Oscuro" Clicked="OnToggleTheme"
+                    BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource TextColor}"
+                    BorderColor="{DynamicResource BorderColor}" BorderWidth="1" CornerRadius="16"
+                    FontSize="11" FontAttributes="Bold" HeightRequest="34" Padding="10,0" />
+            <Button Grid.Column="2" Text="Salir" Clicked="OnLogoutClicked"
+                    BackgroundColor="#D80621" TextColor="White" CornerRadius="8"
+                    FontSize="11" FontAttributes="Bold" HeightRequest="34" Padding="10,0" />
+        </Grid>
+
+        <!-- Navegación 9 secciones (idéntica a CLIWEB y CLIESC) -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" BackgroundColor="{DynamicResource SurfaceAltColor}" Padding="8,6">
+            <HorizontalStackLayout Spacing="6">
+                <Button x:Name="BtnNavInicio" Text="Inicio" Clicked="OnTabInicio" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavPartidos" Text="Partidos" Clicked="OnTabPartidos" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavEstadio" Text="Estadio" Clicked="OnTabAsientos" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavCarrito" Text="Carrito (0)" Clicked="OnTabCarrito" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavCompras" Text="Mis Compras" Clicked="OnTabCompras" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavDivisas" Text="Divisas" Clicked="OnTabDivisas" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavMapa" Text="Mapa Estadios" Clicked="OnTabMapa" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavQr" Text="Pago QR" Clicked="OnTabQR" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+                <Button x:Name="BtnNavAdmin" Text="🛡 Admin" Clicked="OnTabAdmin" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" Padding="12,0" />
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="3" Padding="10">
+            <!-- ==================== 1. INICIO ==================== -->
+            <ScrollView x:Name="SecInicio">
+                <VerticalStackLayout Spacing="12">
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="14">
+                        <VerticalStackLayout Spacing="10">
+                            <HorizontalStackLayout Spacing="6">
+                                <Border BackgroundColor="#D80621" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/ca.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="CANADÁ" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                                <Border BackgroundColor="#00843D" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/mx.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="MÉXICO" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                                <Border BackgroundColor="#0047AB" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Image Source="https://flagcdn.com/w40/us.png" WidthRequest="18" HeightRequest="12" Aspect="AspectFill" />
+                                        <Label Text="EE. UU." TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </HorizontalStackLayout>
+
+                            <Label Text="MUNDIAL DE FÚTBOL FIFA 2026 • #WeAre26" FontSize="22" FontAttributes="Bold" TextColor="{DynamicResource TextStrongColor}" />
+                            <Label Text="Elige tus asientos frente a los 16 estadios reales de Norteamérica con servicios RESTful .NET, Core Bancario y Mashups en vivo." FontSize="13" TextColor="{DynamicResource MutedColor}" />
+
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#D80621" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="3" FontSize="20" FontAttributes="Bold" TextColor="#D80621" HorizontalTextAlignment="Center" />
+                                        <Label Text="SEDES" FontSize="9" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#00843D" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="48" FontSize="20" FontAttributes="Bold" TextColor="#00843D" HorizontalTextAlignment="Center" />
+                                        <Label Text="PAÍSES" FontSize="9" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="#0047AB" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="104" FontSize="20" FontAttributes="Bold" TextColor="#0047AB" HorizontalTextAlignment="Center" />
+                                        <Label Text="PARTIDOS" FontSize="9" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="3" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="{DynamicResource GoldColor}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="6">
+                                    <VerticalStackLayout HorizontalOptions="Center">
+                                        <Label Text="16" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" HorizontalTextAlignment="Center" />
+                                        <Label Text="ESTADIOS" FontSize="9" FontAttributes="Bold" TextColor="{DynamicResource MutedColor}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="⚽ VER PARTIDOS" Clicked="OnTabPartidos" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" HeightRequest="40" />
+                                <Button Text="🌎 MAPA" Clicked="OnTabMapa" BackgroundColor="Transparent" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontAttributes="Bold" CornerRadius="9" HeightRequest="40" />
+                                <Button Text="💱 DIVISAS" Clicked="OnTabDivisas" BackgroundColor="Transparent" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontAttributes="Bold" CornerRadius="9" HeightRequest="40" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Mascotas Oficiales -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="0">
+                        <VerticalStackLayout Spacing="0">
+                            <Image Source="mascotas_fifa2026.jpg" HeightRequest="210" Aspect="AspectFill" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Padding="10" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource SurfaceColor}" Stroke="#D80621" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Maple™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" />
+                                        <Label Text="Canadá · Arquero" FontSize="10" TextColor="{DynamicResource MutedColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="{DynamicResource SurfaceColor}" Stroke="#00843D" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Zayu™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" />
+                                        <Label Text="México · Delantero" FontSize="10" TextColor="{DynamicResource MutedColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" BackgroundColor="{DynamicResource SurfaceColor}" Stroke="#0047AB" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Clutch™" FontAttributes="Bold" FontSize="12" TextColor="{DynamicResource TextStrongColor}" />
+                                        <Label Text="EE. UU. · Medio" FontSize="10" TextColor="{DynamicResource MutedColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- ==================== 2. PARTIDOS CON BANDERAS Y FOTOS ==================== -->
+            <Grid x:Name="SecPartidos" RowDefinitions="Auto,Auto,*" RowSpacing="8" IsVisible="False">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <Entry x:Name="TxtBuscarPartido" Grid.Column="0" Placeholder="Buscar selección, estadio o código..." TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceColor}" />
+                    <Button Grid.Column="1" Text="Buscar" Clicked="OnBuscarPartido" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="8" />
+                </Grid>
+
+                <HorizontalStackLayout Grid.Row="1" Spacing="6">
+                    <Button Text="Todos" Clicked="OnFiltroPaisTodos" BackgroundColor="{DynamicResource SurfaceColor}" TextColor="{DynamicResource TextColor}" BorderColor="{DynamicResource BorderColor}" BorderWidth="1" FontSize="11" HeightRequest="32" CornerRadius="16" />
+                    <Button Text="🇨🇦 CAN" Clicked="OnFiltroPaisCan" BackgroundColor="#D80621" TextColor="White" FontSize="11" FontAttributes="Bold" HeightRequest="32" CornerRadius="16" />
+                    <Button Text="🇲🇽 MEX" Clicked="OnFiltroPaisMex" BackgroundColor="#00843D" TextColor="White" FontSize="11" FontAttributes="Bold" HeightRequest="32" CornerRadius="16" />
+                    <Button Text="🇺🇸 USA" Clicked="OnFiltroPaisUsa" BackgroundColor="#0047AB" TextColor="White" FontSize="11" FontAttributes="Bold" HeightRequest="32" CornerRadius="16" />
+                </HorizontalStackLayout>
+
+                <CollectionView x:Name="ColPartidos" Grid.Row="2" SelectionMode="Single" SelectionChanged="OnPartidoSeleccionado">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{Binding ColorSede}" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Margin="0,5" Padding="0">
+                                <VerticalStackLayout Spacing="0">
+                                    <!-- Foto real del estadio -->
+                                    <Grid HeightRequest="108">
+                                        <Image Source="{Binding ImagenEstadioMaui}" Aspect="AspectFill" />
+                                        <BoxView Color="#66070D19" />
+                                        <Grid Padding="8" RowDefinitions="Auto,*,Auto">
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                                                <Border Grid.Column="0" BackgroundColor="#CC070D19" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="7,2">
+                                                    <HorizontalStackLayout Spacing="4">
+                                                        <Image Source="{Binding BanderaSedeUrl}" WidthRequest="16" HeightRequest="11" Aspect="AspectFill" />
+                                                        <Label Text="{Binding Codigo}" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                                    </HorizontalStackLayout>
+                                                </Border>
+                                                <Border Grid.Column="2" BackgroundColor="#00843D" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="7,2">
+                                                    <Label Text="{Binding DisponiblesTexto}" TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                                </Border>
+                                            </Grid>
+                                            <Label Grid.Row="2" Text="{Binding SedeLinea}" TextColor="White" FontSize="11" FontAttributes="Bold" />
+                                        </Grid>
+                                    </Grid>
+
+                                    <!-- Banderas de ambos equipos -->
+                                    <Grid ColumnDefinitions="*,Auto,*" Padding="10,10,10,6" VerticalOptions="Center">
+                                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="4">
+                                            <Image Source="{Binding BanderaLocalUrl}" IsVisible="{Binding TieneBanderaLocal}" WidthRequest="46" HeightRequest="30" Aspect="AspectFill" />
+                                            <Border IsVisible="{Binding MostrarTrofeoLocal}" BackgroundColor="#0047AB" StrokeThickness="0" StrokeShape="RoundRectangle 6" WidthRequest="46" HeightRequest="30">
+                                                <Label Text="🏆" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                            </Border>
+                                            <Label Text="{Binding EquipoLocal}" TextColor="{DynamicResource TextStrongColor}" FontAttributes="Bold" FontSize="13" HorizontalTextAlignment="Center" />
+                                        </VerticalStackLayout>
+
+                                        <Border Grid.Column="1" BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 8" Padding="8,4" VerticalOptions="Center">
+                                            <Label Text="VS" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" FontSize="12" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
+                                            <Image Source="{Binding BanderaVisitanteUrl}" IsVisible="{Binding TieneBanderaVisitante}" WidthRequest="46" HeightRequest="30" Aspect="AspectFill" />
+                                            <Border IsVisible="{Binding MostrarTrofeoVisitante}" BackgroundColor="#0047AB" StrokeThickness="0" StrokeShape="RoundRectangle 6" WidthRequest="46" HeightRequest="30">
+                                                <Label Text="🏆" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                            </Border>
+                                            <Label Text="{Binding EquipoVisitante}" TextColor="{DynamicResource TextStrongColor}" FontAttributes="Bold" FontSize="13" HorizontalTextAlignment="Center" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <Label Text="{Binding FechaHora}" TextColor="{DynamicResource MutedColor}" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,0,0,8" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+
+            <!-- ==================== 3. ESTADIO & ASIENTOS + FOTO REAL ==================== -->
+            <ScrollView x:Name="SecAsientos" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <!-- Marcador con banderas -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="Auto,*,Auto,*,Auto" ColumnSpacing="6" VerticalOptions="Center">
+                                <Image x:Name="ImgFlagLocal" Grid.Column="0" WidthRequest="44" HeightRequest="30" Aspect="AspectFill" />
+                                <Label x:Name="LblLocalNom" Grid.Column="1" FontAttributes="Bold" FontSize="15" TextColor="{DynamicResource TextStrongColor}" VerticalTextAlignment="Center" />
+                                <Border Grid.Column="2" BackgroundColor="#0047AB" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,3">
+                                    <Label Text="VS" TextColor="White" FontAttributes="Bold" FontSize="11" />
+                                </Border>
+                                <Label x:Name="LblVisNom" Grid.Column="3" FontAttributes="Bold" FontSize="15" TextColor="{DynamicResource TextStrongColor}" HorizontalTextAlignment="End" VerticalTextAlignment="Center" />
+                                <Image x:Name="ImgFlagVis" Grid.Column="4" WidthRequest="44" HeightRequest="30" Aspect="AspectFill" />
+                            </Grid>
+                            <Label x:Name="LblAsientosHeader" TextColor="{DynamicResource GoldColor}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Fotografía real del estadio sede -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="0">
+                        <VerticalStackLayout Spacing="0">
+                            <Grid HeightRequest="175">
+                                <Image x:Name="ImgEstadioReal" Source="est_012.jpg" Aspect="AspectFill" />
+                                <BoxView Color="#55070D19" />
+                                <VerticalStackLayout VerticalOptions="End" Padding="10">
+                                    <Label Text="🏟 ESTADIO REAL SEDE FIFA 2026" TextColor="#F7D97A" FontSize="10" FontAttributes="Bold" />
+                                    <Label x:Name="LblEstadioRealNom" TextColor="White" FontSize="17" FontAttributes="Bold" />
+                                    <Label x:Name="LblEstadioRealMeta" TextColor="#E2E8F0" FontSize="11" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Leyenda + Plantilla visual del Estadio -->
+                    <Border BackgroundColor="{DynamicResource StadiumBoardColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="🟩 Libre (Elegir)  🟨 Seleccionado  🟧 Reservado  🟥 Comprado (Ver Factura/Ocupante)" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource TextColor}" HorizontalTextAlignment="Center" />
+                            <ScrollView Orientation="Horizontal">
+                                <VerticalStackLayout x:Name="EstadioVisualHost" Spacing="8" WidthRequest="640" />
+                            </ScrollView>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Datos del ocupante y confirmar selección -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="🛒 TUS ENTRADAS SELECCIONADAS" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" />
+                            <Label x:Name="LblSelAsientos" Text="Toca los asientos verdes para seleccionarlos." FontSize="12" TextColor="{DynamicResource MutedColor}" />
+                            <Entry x:Name="TxtOcupanteNom" Placeholder="Nombre de quien ocupará el asiento" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtOcupanteCed" Placeholder="Cédula del ocupante" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Button Text="RESERVAR Y AGREGAR AL CARRITO" Clicked="OnConfirmarSeleccionAsientos" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" HeightRequest="42" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- ==================== 4. CARRITO Y FACTURACIÓN ==================== -->
+            <ScrollView x:Name="SecCarrito" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <!-- Cliente comprador -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="DATOS DEL CLIENTE COMPRADOR" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="12" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Entry x:Name="TxtCedulaComprador" Grid.Column="0" Placeholder="Cédula comprador" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                                <Button Grid.Column="1" Text="Buscar" Clicked="OnBuscarClienteCarrito" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" HeightRequest="38" />
+                            </Grid>
+                            <Label x:Name="LblInfoComprador" TextColor="{DynamicResource OkTextColor}" FontSize="12" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Items del carrito -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label x:Name="LblCarritoResumen" Text="Carrito vacío" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" FontSize="13" />
+                            <CollectionView x:Name="ColCarritoItems" HeightRequest="140">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto" Padding="4,4">
+                                            <Label Grid.Column="0" Text="{Binding ResumenItem}" TextColor="{DynamicResource TextColor}" FontSize="12" VerticalTextAlignment="Center" />
+                                            <Button Grid.Column="1" Text="✕" Clicked="OnQuitarItemCarrito" CommandParameter="{Binding AsientoCodigo}" BackgroundColor="#D80621" TextColor="White" WidthRequest="34" HeightRequest="30" Padding="0" FontSize="11" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Pago, Crédito Directo, Amortización y Divisa rápida -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="FORMA DE PAGO Y TOTALES" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="12" />
+                            <Picker x:Name="PckMetodo" Title="Método de Pago" SelectedIndexChanged="OnMetodoCambiado" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>EFECTIVO</x:String>
+                                        <x:String>CREDITO</x:String>
+                                        <x:String>QR</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                            <Label x:Name="LblTotalesCarrito" FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource TextStrongColor}" />
+
+                            <!-- Conversor rápido -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Picker x:Name="PckDivRapida" Grid.Column="0" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                                    <Picker.ItemsSource>
+                                        <x:Array Type="{x:Type x:String}">
+                                            <x:String>EUR</x:String><x:String>MXN</x:String><x:String>CAD</x:String><x:String>GBP</x:String>
+                                        </x:Array>
+                                    </Picker.ItemsSource>
+                                </Picker>
+                                <Button Grid.Column="1" Text="Ver Divisa" Clicked="OnConvertirRapido" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" />
+                            </Grid>
+                            <Label x:Name="LblDivRapida" TextColor="{DynamicResource MutedColor}" FontSize="12" />
+
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="Plazo (3-18 meses):" VerticalTextAlignment="Center" TextColor="{DynamicResource MutedColor}" FontSize="12" />
+                                <Entry x:Name="TxtPlazo" Grid.Column="1" Text="6" Keyboard="Numeric" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="Evaluar 4 Reglas" Clicked="OnEvaluarCredito" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="12" FontAttributes="Bold" />
+                                <Button Grid.Column="1" Text="Generar QR Pago" Clicked="OnGenerarQrCarrito" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="12" FontAttributes="Bold" />
+                            </Grid>
+
+                            <Button Text="PAGAR AHORA" Clicked="OnPagarCarrito" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" HeightRequest="44" />
+                            <Button Text="Vaciar Carrito" Clicked="OnVaciarCarrito" BackgroundColor="#D80621" TextColor="White" CornerRadius="9" HeightRequest="38" />
+
+                            <Image x:Name="ImgQrFactura" HeightRequest="150" IsVisible="False" BackgroundColor="White" />
+                            <Label x:Name="LblResultadoCompra" TextColor="{DynamicResource OkTextColor}" FontSize="12" FontAttributes="Bold" />
+
+                            <!-- Tabla de Amortización (Preview y Post-compra) -->
+                            <Label x:Name="LblTitAmort" Text="TABLA DE AMORTIZACIÓN (16.5% ANUAL)" IsVisible="False" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="12" />
+                            <CollectionView x:Name="ColAmortizacion" IsVisible="False" HeightRequest="210">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 6" Padding="8,5" Margin="0,2">
+                                            <Label Text="{Binding ResumenCuota}" TextColor="{DynamicResource TextColor}" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- ==================== 5. MIS COMPRAS, BANCO Y CRÉDITOS ==================== -->
+            <ScrollView x:Name="SecCompras" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="#00843D" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="CORE BANCARIO" FontSize="10" FontAttributes="Bold" TextColor="#00843D" />
+                            <Label x:Name="LblSaldoBanco" Text="Consultando cuenta..." FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource OkTextColor}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="MIS BOLETOS COMPRADOS" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="13" />
+                    <CollectionView x:Name="ColCompras" HeightRequest="240">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 10" Margin="0,4" Padding="10">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0" Text="{Binding Partido}" FontAttributes="Bold" FontSize="14" TextColor="{DynamicResource TextStrongColor}" />
+                                            <Label Grid.Column="1" Text="{Binding PrecioTexto}" FontAttributes="Bold" FontSize="14" TextColor="{DynamicResource GoldColor}" />
+                                        </Grid>
+                                        <Label Text="{Binding SubtituloCompra}" FontSize="11" TextColor="{DynamicResource MutedColor}" />
+                                        <Label Text="{Binding Resumen}" FontSize="11" TextColor="{DynamicResource TextColor}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="MIS CRÉDITOS DIRECTOS Y AMORTIZACIÓN" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="13" />
+                    <VerticalStackLayout x:Name="PanelCreditosCompras" Spacing="8" />
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- ==================== 6. DIVISAS ==================== -->
+            <ScrollView x:Name="SecDivisas" IsVisible="False">
+                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="CONVERSIÓN DE DIVISAS EN VIVO (Frankfurter API v2)" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" FontSize="14" />
+                        <Label Text="Moneda Origen" FontSize="11" TextColor="{DynamicResource MutedColor}" />
+                        <Picker x:Name="PckDivOrigen" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>USD</x:String><x:String>EUR</x:String><x:String>MXN</x:String><x:String>CAD</x:String><x:String>GBP</x:String><x:String>CHF</x:String><x:String>BRL</x:String><x:String>JPY</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                        <Label Text="Moneda Destino" FontSize="11" TextColor="{DynamicResource MutedColor}" />
+                        <Picker x:Name="PckDivDestino" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>EUR</x:String><x:String>USD</x:String><x:String>MXN</x:String><x:String>CAD</x:String><x:String>GBP</x:String><x:String>CHF</x:String><x:String>BRL</x:String><x:String>JPY</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                        <Label Text="Monto" FontSize="11" TextColor="{DynamicResource MutedColor}" />
+                        <Entry x:Name="TxtDivMonto" Text="100" Keyboard="Numeric" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                        <Button Text="CONVERTIR DIVISA" Clicked="OnConvertirDivisa" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" HeightRequest="42" />
+                        <Border BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="{DynamicResource GoldColor}" StrokeShape="RoundRectangle 10" Padding="14">
+                            <Label x:Name="LblDivisaRes" Text="Referencia: Palco VIP ($450) • Tribuna ($250) • General ($100)" TextColor="{DynamicResource GoldColor}" FontSize="15" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+
+            <!-- ==================== 7. MAPA ESTADIOS ==================== -->
+            <WebView x:Name="WebMapa" IsVisible="False" />
+
+            <!-- ==================== 8. PAGO QR + HISTORIAL ==================== -->
+            <ScrollView x:Name="SecQR" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="#00843D" StrokeShape="RoundRectangle 12" Padding="12">
+                        <Label x:Name="LblSaldoQr" Text="Saldo Banco: --" FontAttributes="Bold" TextColor="{DynamicResource OkTextColor}" />
+                    </Border>
+
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 12" Padding="14">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="1. GENERAR CÓDIGO QR DE COBRO" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" />
+                            <Entry x:Name="TxtQrComercio" Text="TicketPremium FIFA 2026" Placeholder="Comercio" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtQrConcepto" Text="Pago de localidades FIFA 2026" Placeholder="Concepto" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtQrMonto" Text="100" Keyboard="Numeric" Placeholder="Monto USD" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Button Text="GENERAR CÓDIGO QR" Clicked="OnGenerarQR" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" />
+                            <Image x:Name="ImgQrMashup" HeightRequest="170" IsVisible="False" BackgroundColor="White" />
+                            <Label Text="2. CONFIRMAR / DEBITAR PAGO QR" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" Margin="0,6,0,0" />
+                            <Entry x:Name="TxtQrToken" Placeholder="Token QR (TP2026|...)" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Button Text="CONFIRMAR Y DEBITAR PAGO QR" Clicked="OnConfirmarQR" BackgroundColor="#00843D" TextColor="White" FontAttributes="Bold" CornerRadius="9" />
+                            <Label x:Name="LblQrRes" TextColor="{DynamicResource OkTextColor}" FontSize="12" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="HISTORIAL DE PAGOS QR" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="13" />
+                    <CollectionView x:Name="ColHistorialQr" HeightRequest="200">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 8" Margin="0,3" Padding="8">
+                                    <Label Text="{Binding ResumenHistorial}" TextColor="{DynamicResource TextColor}" FontSize="11" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- ==================== 9. ADMINISTRACIÓN CRUD Y REPORTE VENTAS ==================== -->
+            <ScrollView x:Name="SecAdmin" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="ADMINISTRACIÓN MVC (CRUD COMPLETO)" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="13" />
+                            <Picker x:Name="PckEntidadAdmin" SelectedIndexChanged="OnEntidadAdminChanged" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>Partidos</x:String>
+                                        <x:String>Países</x:String>
+                                        <x:String>Estadios</x:String>
+                                        <x:String>Localidades</x:String>
+                                        <x:String>Clientes</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+
+                            <Entry x:Name="TxtAdm1" Placeholder="Código / Cédula" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtAdm2" Placeholder="Nombre / Equipo Local / Descripción" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtAdm3" Placeholder="Ciudad / Equipo Visitante / Apellido / Continente" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtAdm4" Placeholder="Fecha (dd/MM/yyyy HH:mm) / Capacidad / Precio" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                            <Entry x:Name="TxtAdm5" Placeholder="Estadio / País / Rol" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="Refrescar" Clicked="OnAdminRefrescar" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="11" />
+                                <Button Grid.Column="1" Text="Guardar" Clicked="OnAdminGuardar" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontSize="11" FontAttributes="Bold" />
+                                <Button Grid.Column="2" Text="Eliminar" Clicked="OnAdminEliminar" BackgroundColor="#D80621" TextColor="White" FontSize="11" FontAttributes="Bold" />
+                            </Grid>
+                            <Label x:Name="LblAdminMsg" TextColor="{DynamicResource OkTextColor}" FontSize="12" FontAttributes="Bold" />
+
+                            <CollectionView x:Name="ColAdminLista" HeightRequest="190" SelectionMode="Single" SelectionChanged="OnAdminItemSelected">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BackgroundColor="{DynamicResource SurfaceAltColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 6" Padding="8,5" Margin="0,2">
+                                            <Label Text="{Binding .}" TextColor="{DynamicResource TextColor}" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Reporte Resumen de Ventas de un Partido -->
+                    <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{DynamicResource BorderColor}" StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="REPORTE “RESUMEN DE VENTAS DE UN PARTIDO”" FontAttributes="Bold" TextColor="{DynamicResource GoldColor}" FontSize="13" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Entry x:Name="TxtPartidoReporte" Grid.Column="0" Text="PAR-001" Placeholder="Código partido (ej. PAR-001)" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
+                                <Button Grid.Column="1" Text="Generar" Clicked="OnGenerarReporte" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" />
+                            </Grid>
+                            <Label x:Name="LblReporteResumen" TextColor="{DynamicResource TextColor}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

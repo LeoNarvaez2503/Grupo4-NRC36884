@@ -1,0 +1,169 @@
+@model List<EstadioMapaDto>
+@{
+    Layout = "~/ec.edu.monster.view/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Mapa de Estadios FIFA 2026";
+    var jsonEstadios = System.Text.Json.JsonSerializer.Serialize(Model);
+}
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 560px; border-radius: 12px; border: 1px solid var(--border); }
+        .route-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 8px; font-size: 12px; cursor: pointer; color: var(--text); }
+        .route-card.active { border-color: var(--wc-blue); background: var(--badge-blue-bg); }
+        .map-stadium-thumb { width: 100%; height: 148px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; display: block; }
+        @@media (max-width: 960px) { .map-layout { grid-template-columns: 1fr !important; } }
+    </style>
+}
+
+<div class="hero-banner">
+    <h1>MAPA DE ESTADIOS SEDE FIFA 2026</h1>
+    <p>MASHUP GEOGRÁFICO &bull; 16 ESTADIOS REALES &bull; LEAFLET + OPENSTREETMAP + OSRM</p>
+</div>
+
+<div class="map-layout" style="display:grid;grid-template-columns:1fr 1.9fr;gap:18px;align-items:start;">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--gold);">Origen y Sede Destino</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-green btn-sm" onclick="usarGPS()">Mi GPS</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fijarOrigen(40.7580,-73.9855,'Times Square NYC')">NYC</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fijarOrigen(19.4326,-99.1332,'Zócalo CDMX')">CDMX</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fijarOrigen(43.6532,-79.3832,'Downtown Toronto')">Toronto</button>
+        </div>
+        <div id="lblOrigen" class="text-ok" style="font-size:12px;font-weight:700;margin-bottom:10px;">Origen actual: Times Square NYC (40.7580, -73.9855)</div>
+
+        <label>Estadio FIFA 2026 Destino:</label>
+        <select id="selEstadio" onchange="seleccionarEstadio()" style="margin:0 0 12px;">
+            @foreach (var e in Model)
+            {
+                <option value="@e.Codigo">@e.Nombre — @e.Ciudad (@e.PaisCodigo)</option>
+            }
+        </select>
+
+        <img id="imgEstadioMapa" src="/images/estadios/EST-001.jpg" alt="Foto estadio sede" class="map-stadium-thumb" />
+        <div id="infoEstadio" style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;"></div>
+        <button type="button" class="btn btn-gold" style="width:100%;" onclick="calcularRuta()">CALCULAR RUTAS OSRM</button>
+
+        <div id="rutasBox" style="margin-top:12px;"></div>
+        <ol id="pasosBox" style="font-size:11px;color:var(--muted);max-height:160px;overflow-y:auto;padding-left:18px;"></ol>
+    </div>
+
+    <div class="card" style="padding:10px;">
+        <div id="map"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const estadios = @Html.Raw(jsonEstadios);
+    let origen = { lat: 40.7580, lon: -73.9855, nombre: 'Times Square NYC' };
+    const map = L.map('map').setView([36.5, -95.0], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+    let markerOrigen = L.marker([origen.lat, origen.lon]).addTo(map).bindPopup('Origen: ' + origen.nombre);
+    let rutaLayers = [];
+
+    function colorSede(pais) {
+        if (pais === 'CAN') return '#D80621';
+        if (pais === 'MEX') return '#00843D';
+        return '#0047AB';
+    }
+
+    estadios.forEach(e => {
+        const c = colorSede(e.PaisCodigo);
+        const m = L.circleMarker([e.Latitud, e.Longitud], { radius: 8, color: '#ffffff', weight: 2, fillColor: c, fillOpacity: 0.95 }).addTo(map);
+        m.bindPopup(`
+            <div style="width:210px;">
+                <img src="/images/estadios/${e.Codigo}.jpg" style="width:100%;height:105px;object-fit:cover;border-radius:6px;margin-bottom:6px;" />
+                <b>${e.Nombre}</b><br/>
+                ${e.Ciudad} (${e.PaisNombre})<br/>
+                Capacidad: ${e.CapacidadTotal.toLocaleString()}<br/>
+                <small>${e.ProximoPartido}</small>
+            </div>
+        `);
+        m.on('click', () => {
+            document.getElementById('selEstadio').value = e.Codigo;
+            seleccionarEstadio();
+        });
+    });
+
+    map.on('click', (ev) => fijarOrigen(ev.latlng.lat, ev.latlng.lng, 'Punto en mapa'));
+
+    function fijarOrigen(lat, lon, nombre) {
+        origen = { lat, lon, nombre };
+        markerOrigen.setLatLng([lat, lon]).setPopupContent('Origen: ' + nombre).openPopup();
+        document.getElementById('lblOrigen').textContent = `Origen actual: ${nombre} (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+    }
+
+    function usarGPS() {
+        if (!navigator.geolocation) { alert('Geolocalización no disponible.'); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+            fijarOrigen(pos.coords.latitude, pos.coords.longitude, 'Mi ubicación GPS');
+            map.setView([pos.coords.latitude, pos.coords.longitude], 9);
+        }, () => alert('No se pudo obtener GPS. Use clic en el mapa o puntos rápidos.'));
+    }
+
+    function seleccionarEstadio() {
+        const cod = document.getElementById('selEstadio').value;
+        const e = estadios.find(x => x.Codigo === cod);
+        if (!e) return;
+        document.getElementById('imgEstadioMapa').src = `/images/estadios/${e.Codigo}.jpg`;
+        document.getElementById('imgEstadioMapa').alt = e.Nombre;
+        document.getElementById('infoEstadio').innerHTML = `
+            <b style="color:var(--text-strong);">${e.Nombre}</b> (${e.PaisNombre})<br/>
+            Capacidad: ${e.CapacidadTotal.toLocaleString()} | GPS: ${e.Latitud.toFixed(4)}, ${e.Longitud.toFixed(4)}<br/>
+            Próximo partido: <span class="text-gold" style="font-weight:700;">${e.ProximoPartido}</span>`;
+        map.setView([e.Latitud, e.Longitud], 7);
+    }
+
+    async function calcularRuta() {
+        const cod = document.getElementById('selEstadio').value;
+        const e = estadios.find(x => x.Codigo === cod);
+        if (!e) return;
+        rutaLayers.forEach(l => map.removeLayer(l));
+        rutaLayers = [];
+        document.getElementById('rutasBox').innerHTML = 'Consultando OSRM...';
+        document.getElementById('pasosBox').innerHTML = '';
+
+        try {
+            const url = `https://router.project-osrm.org/route/v1/driving/${origen.lon},${origen.lat};${e.Longitud},${e.Latitud}?alternatives=true&overview=full&geometries=geojson&steps=true`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+            if (!data.routes || data.routes.length === 0) {
+                const distKm = map.distance([origen.lat, origen.lon], [e.Latitud, e.Longitud]) / 1000;
+                const line = L.polyline([[origen.lat, origen.lon], [e.Latitud, e.Longitud]], { color: '#D80621', dashArray: '6' }).addTo(map);
+                rutaLayers.push(line);
+                document.getElementById('rutasBox').innerHTML = `<div class="route-card active">Ruta aérea directa (sin conexión vial OSRM entre estas regiones): <b>${distKm.toFixed(1)} km</b></div>`;
+                return;
+            }
+            let html = '';
+            data.routes.forEach((rt, idx) => {
+                const km = (rt.distance / 1000).toFixed(1);
+                const hrs = (rt.duration / 3600).toFixed(1);
+                const color = idx === 0 ? '#00843D' : '#0047AB';
+                const layer = L.geoJSON(rt.geometry, { style: { color, weight: idx === 0 ? 5 : 3, opacity: 0.88 } }).addTo(map);
+                rutaLayers.push(layer);
+                html += `<div class="route-card ${idx===0?'active':''}" onclick="mostrarPasos(${idx})">
+                    <b>Ruta ${idx + 1} ${idx === 0 ? '(Recomendada)' : '(Alternativa)'}</b><br/>
+                    Distancia: <b>${km} km</b> &bull; Tiempo estimado: <b>${hrs} h</b>
+                </div>`;
+            });
+            window._osrmRoutes = data.routes;
+            document.getElementById('rutasBox').innerHTML = html;
+            mostrarPasos(0);
+            map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [e.Latitud, e.Longitud]]), { padding: [30, 30] });
+        } catch (err) {
+            document.getElementById('rutasBox').innerHTML = '<div class="alert alert-err">Error consultando OSRM: ' + err + '</div>';
+        }
+    }
+
+    function mostrarPasos(idx) {
+        const rt = window._osrmRoutes?.[idx];
+        if (!rt || !rt.legs?.[0]?.steps) return;
+        const pasos = rt.legs[0].steps.slice(0, 25).map(s => `<li>${s.maneuver.type} ${s.name || ''} (${(s.distance/1000).toFixed(2)} km)</li>`).join('');
+        document.getElementById('pasosBox').innerHTML = pasos;
+    }
+
+    seleccionarEstadio();
+</script>
+}
