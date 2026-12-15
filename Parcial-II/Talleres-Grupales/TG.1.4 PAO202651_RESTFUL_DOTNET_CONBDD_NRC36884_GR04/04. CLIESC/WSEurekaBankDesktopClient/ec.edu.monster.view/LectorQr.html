@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leer QR</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js">iniciar.addEventListener('click', async () => {
+    iniciar.disabled = true;
+    try {
+        if (typeof Html5Qrcode === 'undefined') throw new Error('No se pudo cargar el lector QR.');
+        lector ??= new Html5Qrcode('lector', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
+        let leyendo = true;
+        await lector.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async payload => {
+            if (!leyendo) return;
+            leyendo = false;
+            try { await lector.stop(); }
+            finally { enviar(payload); }
+        });
+        detener.hidden = false;
+    } catch (error) {
+        iniciar.disabled = false;
+        informar(error);
+    }
+});
+detener.addEventListener('click', async () => {
+    try { await lector?.stop(); }
+    catch (error) { informar(error); }
+    finally {
+        detener.hidden = true;
+        iniciar.disabled = false;
+    }
+});
+if (modoCamara) iniciar.click();
+</script>
+<body style="font: 16px system-ui; padding: 1rem">
+<label for="archivo">Imagen del código QR</label>
+<input id="archivo" type="file" accept="image/*">
+<div id="camara" hidden>
+    <button id="iniciar" type="button">Escanear con cámara</button>
+    <button id="detener" type="button" hidden>Detener cámara</button>
+</div>
+<div id="lector"></div>
+<p id="estado" role="status"></p>
+<script>
+const estado = document.getElementById('estado');
+const escritorio = new URLSearchParams(location.search).has('escritorio');
+const modoCamara = new URLSearchParams(location.search).get('escritorio') === 'camara';
+const iniciar = document.getElementById('iniciar');
+const detener = document.getElementById('detener');
+document.getElementById('camara').hidden = !modoCamara;
+document.querySelector('label').hidden = modoCamara;
+document.getElementById('archivo').hidden = modoCamara;
+let lector;
+async function leerArchivo(archivo) {
+    if (!archivo) return;
+    if (archivo.size > 12 * 1024 * 1024) throw new Error('Seleccione una imagen de hasta 12 MB.');
+    if (typeof Html5Qrcode === 'undefined') throw new Error('No se pudo cargar el lector QR.');
+    lector ??= new Html5Qrcode('lector', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
+    return await lector.scanFile(archivo, false);
+}
+async function leerFoto(base64) {
+    try {
+        const bytes = Uint8Array.from(atob(base64), letra => letra.charCodeAt(0));
+        const payload = await leerArchivo(new File([bytes], 'foto.jpg', { type: 'image/jpeg' }));
+        enviar(payload);
+    } catch (error) {
+        informar(error);
+    }
+}
+function enviar(payload) {
+    if (window.chrome?.webview && escritorio)
+        window.chrome.webview.postMessage(payload);
+    else
+        location.href = 'https://eurekabank.invalid/qr?payload=' + encodeURIComponent(payload);
+}
+function informar(error) {
+    estado.textContent = error instanceof Error ? error.message : 'No se encontró un código QR legible.';
+}
+document.getElementById('archivo').addEventListener('change', async event => {
+    try {
+        const payload = await leerArchivo(event.target.files[0]);
+        if (payload) enviar(payload);
+    } catch (error) {
+        informar(error);
+    }
+});
+iniciar.addEventListener('click', async () => {
+    iniciar.disabled = true;
+    try {
+        if (typeof Html5Qrcode === 'undefined') throw new Error('No se pudo cargar el lector QR.');
+        lector ??= new Html5Qrcode('lector', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
+        let leyendo = true;
+        await lector.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async payload => {
+            if (!leyendo) return;
+            leyendo = false;
+            try { await lector.stop(); }
+            finally { enviar(payload); }
+        });
+        detener.hidden = false;
+    } catch (error) {
+        iniciar.disabled = false;
+        informar(error);
+    }
+});
+detener.addEventListener('click', async () => {
+    try { await lector?.stop(); }
+    catch (error) { informar(error); }
+    finally {
+        detener.hidden = true;
+        iniciar.disabled = false;
+    }
+});
+if (modoCamara) iniciar.click();
+</script>
+</body>
+</html>

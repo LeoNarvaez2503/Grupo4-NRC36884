@@ -70,6 +70,8 @@
                     }
                 }
             </select>
+            <a id="enlaceMashups" href="@Url.Action("Index", "Mashups", new { cuenta = Model.CuentaSeleccionada })"
+               class="btn btn-indigo">Divisas, pagos QR y agencias</a>
             <a href="/Login/Logout" class="btn btn-slate">Cerrar Sesi&oacute;n</a>
         </div>
     </div>
@@ -290,5 +292,15 @@
 
         setInterval(sincronizarMashup, 900);
     </script>
+
+<script>
+    const enlaceMashups = document.getElementById('enlaceMashups');
+    enlaceMashups.addEventListener('click', () => {
+        const cuenta = document.getElementById('inpCuenta').value.trim();
+        const url = new URL(enlaceMashups.href);
+        url.searchParams.set('cuenta', cuenta);
+        enlaceMashups.href = url;
+    });
+</script>
 </body>
 </html>

@@ -34,4 +34,12 @@
     <PackageReference Include="System.ServiceModel.Http" Version="8.1.2" />
     <PackageReference Include="System.ServiceModel.Primitives" Version="8.1.2" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <EmbeddedResource Include="ec.edu.monster.view/MapaAgencias.html"
+                      LogicalName="ec.edu.monster.view.MapaAgencias.html" />
+    <EmbeddedResource Include="ec.edu.monster.view/LectorQr.html"
+                      LogicalName="ec.edu.monster.view.LectorQr.html" />
+  </ItemGroup>
 </Project>
