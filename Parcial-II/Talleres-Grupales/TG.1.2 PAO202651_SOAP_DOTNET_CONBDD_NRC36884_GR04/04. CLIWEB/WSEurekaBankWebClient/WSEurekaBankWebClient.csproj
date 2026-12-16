@@ -19,4 +19,10 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <EmbeddedResource Include="ec.edu.monster.view/MapaAgencias.html"
+                      LogicalName="ec.edu.monster.view.MapaAgencias.html" />
+  </ItemGroup>
 </Project>

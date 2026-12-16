@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -12,5 +12,11 @@
     <None Include="../../04. CONFIG/servidor.properties" Link="servidor.properties">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <EmbeddedResource Include="ec.edu.monster.view/MapaAgencias.html"
+                      LogicalName="ec.edu.monster.view.MapaAgencias.html" />
   </ItemGroup>
 </Project>

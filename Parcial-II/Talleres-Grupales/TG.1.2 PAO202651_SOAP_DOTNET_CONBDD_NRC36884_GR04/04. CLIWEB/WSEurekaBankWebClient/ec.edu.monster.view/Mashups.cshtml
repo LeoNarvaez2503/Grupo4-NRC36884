@@ -1,0 +1,234 @@
+@model ec.edu.monster.controller.PantallaMashups
+@using ec.edu.monster.model
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mashups - EurekaBank</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f1f5f9; color: #0f172a; font: 16px system-ui, sans-serif; }
+        header { background: #0f172a; color: white; padding: 1rem max(1rem, calc((100% - 1100px)/2)); }
+        header a { color: #bae6fd; }
+        main { margin: auto; padding: 1rem; max-width: 1120px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1rem; }
+        section { background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+        h1, h2 { margin-top: 0; }
+        h2 { font-size: 1.25rem; }
+        label { display: block; margin-top: .65rem; }
+        input, select { display: block; padding: .5rem; width: 100%; border: 1px solid #94a3b8; border-radius: 5px; font: inherit; }
+        button { background: #1e40af; color: white; border: 0; border-radius: 6px; padding: .55rem .75rem; margin: .65rem .25rem 0 0; font: inherit; cursor: pointer; }
+        button:disabled { opacity: .55; cursor: wait; }
+        output { display: block; white-space: pre-line; margin-top: .7rem; }
+        output[data-error=true] { color: #991b1b; }
+        iframe { width: 100%; min-height: 700px; border: 0; }
+        li { white-space: pre-line; margin-bottom: .75rem; }
+    </style>
+    <script src="https://unpkg.com/html5-qrcode@@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+<header>
+    <h1>Mashups EurekaBank</h1>
+    <a href="@Url.Action("Index", "Dashboard", new { cuenta = Model.Cuenta })">Volver a ventanilla</a>
+</header>
+<main id="mashups" data-saldo="@Url.Action("Saldo")" data-qr="@Url.Action("LeerQr")">
+    <div class="grid">
+        <section>
+            <h2>Conversión de divisas</h2>
+            <form id="conversion" action="@Url.Action("Convertir")" method="post">
+                @Html.AntiForgeryToken()
+                <label for="monedaOrigen">Moneda de origen</label>
+                <select id="monedaOrigen" name="origen">
+                    @foreach (var moneda in Mashups.Monedas) { <option>@moneda</option> }
+                </select>
+                <label for="monedaDestino">Moneda de destino</label>
+                <select id="monedaDestino" name="destino">
+                    @foreach (var moneda in Mashups.Monedas) { <option selected="@(moneda == "EUR")">@moneda</option> }
+                </select>
+                <label for="importe">Monto</label>
+                <input id="importe" name="monto" inputmode="decimal" required />
+                <button type="button" id="usarSaldo">Usar saldo de la cuenta de origen</button>
+                <button type="submit">Convertir</button>
+                <output id="resultadoConversion" role="status"></output>
+            </form>
+        </section>
+
+        <section>
+            <h2>Pago por QR</h2>
+            <form id="pago" action="@Url.Action("Pagar")" method="post">
+                @Html.AntiForgeryToken()
+                <label for="comercio">Comercios</label>
+                <select id="comercio">
+                    <option value="">Seleccione un comercio</option>
+                    @foreach (var comercio in Mashups.Comercios) { <option value="@comercio.Payload">@comercio.Nombre</option> }
+                </select>
+                <label for="payload">Contenido del código QR</label>
+                <input id="payload" name="payload" maxlength="150" required />
+                <button type="button" id="validar">Validar y mostrar QR</button>
+                <button type="button" id="camara">Escanear con cámara</button>
+                <button type="button" id="detener" hidden>Detener cámara</button>
+                <div id="lector"></div>
+                <img id="imagen" width="180" height="180" alt="Código QR del comercio" hidden />
+                <output id="detalle" role="status"></output>
+                <label for="cuentaOrigen">Cuenta de origen</label>
+                <input id="cuentaOrigen" name="origen" value="@Model.Cuenta" maxlength="8" required />
+                <label for="montoPago">Monto en USD</label>
+                <input id="montoPago" name="monto" inputmode="decimal" required />
+                <input name="solicitud" type="hidden" value="@Guid.NewGuid()" />
+                <button type="submit">Confirmar pago</button>
+                <output id="resultadoPago" role="status"></output>
+            </form>
+        </section>
+    </div>
+    <section>
+        <h2>Comprobantes de esta sesión</h2>
+        <p id="sinPagos" hidden="@(Model.Historial.Count > 0)">Todavía no hay pagos QR en esta sesión.</p>
+        <ol id="historial">
+            @foreach (var comprobante in Model.Historial) { <li>@comprobante.ToString()</li> }
+        </ol>
+    </section>
+    <section>
+        <h2>Agencias y rutas</h2>
+        <iframe title="Mapa de agencias EurekaBank" src="@Url.Action("Mapa")" loading="lazy" allow="geolocation"></iframe>
+    </section>
+</main>
+<script>
+const porId = id => document.getElementById(id);
+const urls = porId('mashups').dataset;
+const pago = porId('pago');
+const token = pago.elements.__RequestVerificationToken.value;
+const payload = porId('payload');
+let escaner;
+let qrActual;
+
+function mostrar(id, texto, error = false) {
+    const salida = porId(id);
+    salida.textContent = texto;
+    salida.dataset.error = error;
+}
+
+async function solicitar(url, datos) {
+    const opciones = datos ? { method: 'POST', body: datos } : {};
+    const respuesta = await fetch(url, opciones);
+    if (respuesta.status === 401) throw new Error('La sesión expiró. Vuelva a ingresar.');
+    if (!respuesta.ok) throw new Error(await respuesta.text() || 'No se completó la solicitud.');
+    return await respuesta.json();
+}
+
+async function validarQr() {
+    const contenido = payload.value;
+    const datos = new FormData();
+    datos.set('payload', contenido);
+    datos.set('__RequestVerificationToken', token);
+    const resultado = await solicitar(urls.qr, datos);
+    if (contenido !== payload.value) throw new Error('El QR cambió. Vuelva a validarlo.');
+    const c = resultado.comercio;
+    porId('imagen').src = 'data:image/png;base64,' + resultado.imagen;
+    porId('imagen').hidden = false;
+    mostrar('detalle', [c.nombre, c.cuenta, 'RUC ' + c.ruc, c.direccion].filter(Boolean).join(' · '));
+    qrActual = c;
+    return c;
+}
+
+async function actualizarQr() {
+    try { await validarQr(); }
+    catch (error) { mostrar('detalle', error.message, true); }
+}
+
+payload.addEventListener('input', () => {
+    qrActual = null;
+    porId('imagen').hidden = true;
+    mostrar('detalle', '');
+});
+porId('comercio').addEventListener('change', event => {
+    payload.value = event.target.value;
+    payload.dispatchEvent(new Event('input'));
+    if (payload.value) void actualizarQr();
+});
+porId('validar').addEventListener('click', actualizarQr);
+
+porId('usarSaldo').addEventListener('click', async () => {
+    try {
+        const saldo = await solicitar(urls.saldo + '?' + new URLSearchParams({ cuenta: porId('cuentaOrigen').value.trim() }));
+        porId('importe').value = saldo.saldo;
+        porId('monedaOrigen').value = saldo.moneda;
+        mostrar('resultadoConversion', '');
+    } catch (error) { mostrar('resultadoConversion', error.message, true); }
+});
+
+porId('conversion').addEventListener('submit', async event => {
+    event.preventDefault();
+    const boton = event.submitter;
+    boton.disabled = true;
+    try {
+        const resultado = await solicitar(event.target.action, new FormData(event.target));
+        mostrar('resultadoConversion', resultado.mensaje);
+    } catch (error) { mostrar('resultadoConversion', error.message, true); }
+    finally { boton.disabled = false; }
+});
+
+pago.addEventListener('submit', async event => {
+    event.preventDefault();
+    const boton = event.submitter;
+    boton.disabled = true;
+    try {
+        const comercio = qrActual ?? await validarQr();
+        const datos = new FormData(pago);
+        const origen = datos.get('origen').trim();
+        const monto = datos.get('monto').trim();
+        if (!confirm(`¿Pagar ${monto} USD desde ${origen} a ${comercio.nombre} (${comercio.cuenta})?`)) return;
+
+        mostrar('resultadoPago', 'Procesando pago…');
+        const resultado = await solicitar(pago.action, datos);
+        mostrar('resultadoPago', resultado.mensaje);
+        const recibo = document.createElement('li');
+        recibo.textContent = resultado.mensaje;
+        porId('historial').prepend(recibo);
+        porId('sinPagos').hidden = true;
+        pago.elements.monto.value = '';
+        pago.elements.solicitud.value = resultado.siguiente;
+    } catch (error) {
+        mostrar('resultadoPago', error instanceof TypeError
+            ? 'Compruebe el extracto antes de repetir el pago. Se perdió la conexión.' : error.message, true);
+    } finally { boton.disabled = false; }
+});
+
+async function detenerEscaner() {
+    if (!escaner) return;
+    const activo = escaner;
+    escaner = null;
+    try { await activo.stop(); activo.clear(); }
+    finally { porId('camara').disabled = false; porId('detener').hidden = true; }
+}
+
+porId('camara').addEventListener('click', async () => {
+    if (!window.isSecureContext || typeof Html5Qrcode === 'undefined') {
+        mostrar('detalle', 'La cámara requiere HTTPS o localhost y acceso al lector QR.', true);
+        return;
+    }
+    porId('camara').disabled = true;
+    escaner = new Html5Qrcode('lector', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
+    try {
+        await escaner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async contenido => {
+            if (!escaner) return;
+            payload.value = contenido;
+            payload.dispatchEvent(new Event('input'));
+            try { await detenerEscaner(); }
+            finally { await actualizarQr(); }
+        });
+        porId('detener').hidden = !escaner;
+    } catch {
+        escaner = null;
+        porId('camara').disabled = false;
+        mostrar('detalle', 'No se pudo abrir la cámara. Revise los permisos del navegador.', true);
+    }
+});
+porId('detener').addEventListener('click', () => detenerEscaner().catch(() => {}));
+window.addEventListener('pagehide', () => detenerEscaner().catch(() => {}));
+</script>
+</body>
+</html>

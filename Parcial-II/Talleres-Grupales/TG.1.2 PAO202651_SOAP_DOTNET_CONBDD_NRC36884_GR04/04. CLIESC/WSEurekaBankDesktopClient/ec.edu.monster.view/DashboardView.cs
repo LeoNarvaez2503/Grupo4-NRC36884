@@ -12,6 +12,7 @@ namespace ec.edu.monster.view
         private readonly AppControlador _controlador;
         private readonly System.Windows.Forms.Timer _timerMashup;
         private bool _refrescando;
+        private readonly List<Comprobante> _historialQr = new();
 
         private readonly Label _lblKpiVerde = new() { Text = "● Cuentas VERDE (Libres): 0", AutoSize = false, Size = new Size(340, 34), BackColor = Color.FromArgb(220, 252, 231), ForeColor = Color.FromArgb(22, 101, 52), Font = new Font("Segoe UI", 10f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0) };
         private readonly Label _lblKpiRojo = new() { Text = "● Cuentas ROJO (Ocupadas en Ventanilla): 0", AutoSize = false, Size = new Size(380, 34), BackColor = Color.FromArgb(254, 226, 226), ForeColor = Color.FromArgb(153, 27, 27), Font = new Font("Segoe UI", 10f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0) };
@@ -139,7 +140,20 @@ namespace ec.edu.monster.view
                     await CargarExtractoAsync(nro);
                 }
             };
-            cardMashup.Controls.AddRange(new Control[] { _lblKpiVerde, _lblKpiRojo, _cmbSucursal, _txtFiltro, btnBuscar, btnLimpiar, panelGridCuentas });
+            var btnMashups = CrearBoton("Divisas, QR y agencias", Color.FromArgb(79, 70, 229), 190, 28);
+            btnMashups.Location = new Point(638, 55);
+            btnMashups.Click += async (_, _) =>
+            {
+                using var vista = new MashupsView(_controlador, _txtCuentaPrincipal.Text.Trim(), _historialQr);
+                vista.ShowDialog(this);
+                if (vista.HuboPago)
+                {
+                    await RefrescarCuentasAsync(false);
+                    _txtCuentaPrincipal.Text = vista.CuentaPagada;
+                    await CargarExtractoAsync(vista.CuentaPagada);
+                }
+            };
+            cardMashup.Controls.AddRange(new Control[] { btnMashups, _lblKpiVerde, _lblKpiRojo, _cmbSucursal, _txtFiltro, btnBuscar, btnLimpiar, panelGridCuentas });
 
             var cardExtracto = new Panel { Location = new Point(0, 402), Size = new Size(900, 244), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
             var lblExt = new Label { Text = "Extracto Cronológico de Movimientos (Click en una cuenta arriba para inspeccionar)", Font = new Font("Segoe UI", 10f, FontStyle.Bold), Location = new Point(14, 10), AutoSize = true };

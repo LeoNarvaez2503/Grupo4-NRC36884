@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using ec.edu.monster.model;
 
@@ -12,6 +13,8 @@ namespace ec.edu.monster.controller
 
         public UsuarioModel IniciarSesion(string usuario, string clave) =>
             _modelo.Autenticar(usuario, clave);
+
+        public CuentaModel? BuscarCuentaPorNumero(string numeroCuenta) => _modelo.ObtenerCuentaPorNumero(numeroCuenta);
 
         public List<SucursalModel> ObtenerSucursales() => _modelo.ListarSucursales();
         public List<CuentaModel> ObtenerCuentasPorSucursal(int sucursalId) => _modelo.ListarCuentasPorSucursal(sucursalId);
@@ -37,9 +40,11 @@ namespace ec.edu.monster.controller
         {
             sesion.Ventanilla = ventanilla;
             string json = JsonSerializer.Serialize(sesion);
-            response.Cookies.Append(CookieSesion, json, new CookieOptions
+            string valor = Protector(response.HttpContext).Protect(json, TimeSpan.FromHours(8));
+            response.Cookies.Append(CookieSesion, valor, new CookieOptions
             {
                 HttpOnly = true,
+                Secure = response.HttpContext.Request.IsHttps,
                 IsEssential = true,
                 SameSite = SameSiteMode.Lax,
                 Expires = DateTimeOffset.UtcNow.AddHours(8)
@@ -52,7 +57,7 @@ namespace ec.edu.monster.controller
                 return null;
             try
             {
-                var u = JsonSerializer.Deserialize<UsuarioModel>(json);
+                var u = JsonSerializer.Deserialize<UsuarioModel>(Protector(request.HttpContext).Unprotect(json));
                 return u != null && u.Autenticado ? u : null;
             }
             catch
@@ -60,6 +65,12 @@ namespace ec.edu.monster.controller
                 return null;
             }
         }
+
+        public static string IdSesionCookie(HttpRequest request) => request.Cookies[CookieSesion]!;
+
+        private static ITimeLimitedDataProtector Protector(HttpContext contexto) =>
+            contexto.RequestServices.GetRequiredService<IDataProtectionProvider>()
+                .CreateProtector(CookieSesion).ToTimeLimitedDataProtector();
 
         public static void CerrarSesionCookie(HttpResponse response) =>
             response.Cookies.Delete(CookieSesion);

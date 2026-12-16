@@ -29,6 +29,8 @@ namespace ec.edu.monster.controller
             return res;
         }
 
+        public CuentaModel? BuscarCuentaPorNumero(string cuenta) => _modelo.ObtenerCuentaPorNumero(cuenta);
+
         public List<SucursalModel> ObtenerSucursales() => _modelo.ListarSucursales();
         public List<CuentaModel> ObtenerCuentasPorSucursal(int sucursalId) => _modelo.ListarCuentasPorSucursal(sucursalId);
         public List<CuentaModel> BuscarCuentasPorCliente(string dni) => _modelo.ConsultarCuentasPorCliente(dni);

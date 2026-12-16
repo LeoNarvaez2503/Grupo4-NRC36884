@@ -54,6 +54,7 @@
                     </Grid>
 
                     <Button Text="TRANSFERIR ENTRE CUENTAS" BackgroundColor="#4F46E5" TextColor="White" FontAttributes="Bold" Clicked="OnTransferirClicked" />
+                    <Button Text="Divisas, pagos QR y agencias" Clicked="OnMashupsClicked" />
                     <Button Text="SIMULAR 3 VENTANILLAS SIMULTÁNEAS" BackgroundColor="#D97706" TextColor="White" FontAttributes="Bold" Clicked="OnSimular3Clicked" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">

@@ -93,6 +93,9 @@ namespace ec.edu.monster.view
             await RefrescarMashupSilenciosoAsync(forzar: true);
         }
 
+        private async void OnMashupsClicked(object? sender, EventArgs e) =>
+            await Navigation.PushAsync(new MashupsPage(_controlador, TxtCuenta.Text?.Trim() ?? "", cuenta => TxtCuenta.Text = cuenta));
+
         private async void OnDepositarClicked(object? sender, EventArgs e) =>
             await EjecutarTransaccionAsync("DEPOSITO");
 
