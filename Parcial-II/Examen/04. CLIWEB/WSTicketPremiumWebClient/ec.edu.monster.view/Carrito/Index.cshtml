@@ -135,7 +135,14 @@ else
 
             <div class="card" id="panelQR" style="display:none;">
                 <h3 style="margin-top:0;color:var(--gold);">PAGO MEDIANTE CÓDIGO QR (MASHUP)</h3>
-                <button type="button" class="btn btn-gold btn-sm" onclick="generarQR()">GENERAR CÓDIGO QR DE PAGO</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <button type="button" class="btn btn-gold btn-sm" onclick="generarQR()">GENERAR CÓDIGO QR DE PAGO</button>
+                    <button type="button" id="btnCamCart" class="btn btn-outline btn-sm" onclick="iniciarCamaraCarrito()">&#128247; ESCANEAR QR CON CÁMARA</button>
+                    <button type="button" id="btnStopCamCart" class="btn btn-danger btn-sm" style="display:none;" onclick="detenerCamaraCarrito()">&#9209; DETENER CÁMARA</button>
+                </div>
+                <div id="camCartWrap" style="display:none;margin-bottom:10px;border:2px solid var(--gold);border-radius:10px;overflow:hidden;max-width:360px;">
+                    <video id="qrCartVideo" playsinline autoplay muted style="width:100%;max-height:220px;object-fit:cover;display:block;"></video>
+                </div>
                 <div id="qrPreview" style="margin-top:12px;"></div>
             </div>
         </div>
@@ -187,7 +194,56 @@ else
 }
 
 @section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
+    let cartQrStream = null;
+    let cartQrRaf = null;
+    const cartCanvas = document.createElement('canvas');
+    const cartCtx = cartCanvas.getContext('2d', { willReadFrequently: true });
+
+    async function iniciarCamaraCarrito() {
+        if (!navigator.mediaDevices?.getUserMedia) { alert('Cámara no disponible en este origen.'); return; }
+        try {
+            try { cartQrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+            catch { cartQrStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+            const v = document.getElementById('qrCartVideo');
+            v.srcObject = cartQrStream;
+            await v.play();
+            document.getElementById('camCartWrap').style.display = 'block';
+            document.getElementById('btnCamCart').style.display = 'none';
+            document.getElementById('btnStopCamCart').style.display = 'inline-flex';
+            escanearFrameCarrito();
+        } catch (err) { alert('Error abriendo cámara: ' + err.message); }
+    }
+
+    function escanearFrameCarrito() {
+        const v = document.getElementById('qrCartVideo');
+        if (!cartQrStream) return;
+        if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth > 0) {
+            cartCanvas.width = v.videoWidth;
+            cartCanvas.height = v.videoHeight;
+            cartCtx.drawImage(v, 0, 0, cartCanvas.width, cartCanvas.height);
+            const imgData = cartCtx.getImageData(0, 0, cartCanvas.width, cartCanvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+                document.getElementById('hidCodigoQR').value = code.data;
+                document.getElementById('qrPreview').textContent = 'QR escaneado. Presione PAGAR AHORA para confirmar.';
+                detenerCamaraCarrito();
+                return;
+            }
+        }
+        cartQrRaf = requestAnimationFrame(escanearFrameCarrito);
+    }
+
+    function detenerCamaraCarrito() {
+        if (cartQrRaf) { cancelAnimationFrame(cartQrRaf); cartQrRaf = null; }
+        if (cartQrStream) { cartQrStream.getTracks().forEach(t => t.stop()); cartQrStream = null; }
+        document.getElementById('camCartWrap').style.display = 'none';
+        document.getElementById('btnCamCart').style.display = 'inline-flex';
+        document.getElementById('btnStopCamCart').style.display = 'none';
+    }
+    window.addEventListener('beforeunload', detenerCamaraCarrito);
+
     const totEf = @totEf.ToString(System.Globalization.CultureInfo.InvariantCulture);
     const ivaEf = @ivaEf.ToString(System.Globalization.CultureInfo.InvariantCulture);
     const totOtros = @totOtros.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -246,6 +302,8 @@ else
         document.getElementById('tablaAmortPreview').innerHTML = html;
     }
 
+    let qrPollTimer = null;
+
     async function generarQR() {
         const ced = document.getElementById('hidCedula').value;
         const r = await fetch(`/Carrito/GenerarQRCarrito?cedula=${encodeURIComponent(ced)}&monto=${totalActual()}`);
@@ -258,9 +316,26 @@ else
                 <div style="font-size:12px;">
                     <b>Código listo:</b><br/><code>${d.codigoQR}</code><br/>
                     <span>Monto: $${Number(d.monto).toFixed(2)}</span><br/>
-                    <span class="text-ok" style="font-weight:700;">Ahora presione PAGAR AHORA para debitar de su cuenta bancaria.</span>
+                    <span class="text-ok" style="font-weight:700;">Escanea desde otro dispositivo o presiona PAGAR AHORA.</span>
                 </div>
             </div>`;
+        if (qrPollTimer) clearInterval(qrPollTimer);
+        qrPollTimer = setInterval(async () => {
+            try {
+                const stResp = await fetch('/Carrito/EstadoQRCarrito?codigoQR=' + encodeURIComponent(d.codigoQR));
+                const st = await stResp.json();
+                if (st.completado) {
+                    clearInterval(qrPollTimer);
+                    qrPollTimer = null;
+                    document.getElementById('qrPreview').innerHTML = `
+                        <div class="alert alert-ok">
+                            <b>&#9989; ¡PAGO QR CONFIRMADO DESDE CÁMARA!</b><br/>
+                            Factura emitida: <b>#${st.facturaNumero}</b> &bull; Total: <b>$${Number(st.monto).toFixed(2)}</b><br/>
+                            <a href="/Compras" class="btn btn-gold btn-sm" style="margin-top:8px;">VER MIS BOLETOS COMPRADOS</a>
+                        </div>`;
+                }
+            } catch { }
+        }, 2500);
     }
 
     async function convertirTotal() {

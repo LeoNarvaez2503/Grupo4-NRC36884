@@ -8,7 +8,7 @@ namespace ec.edu.monster.controller
         public IActionResult Index()
         {
             if (RequiereLogin() is IActionResult redir) return redir;
-            var items = ObtenerCarrito();
+            var items = SincronizarCarritoNube();
             var vm = new CarritoPageVm
             {
                 Usuario = ObtenerUsuario()!,
@@ -75,8 +75,26 @@ namespace ec.edu.monster.controller
         public IActionResult GenerarQRCarrito(string cedula, decimal monto)
         {
             if (ObtenerUsuario()?.Autenticado != true) return Unauthorized();
-            var qr = Soap.GenerarCodigoQRPago(cedula, "TicketPremium FIFA 2026", "Compra de boletos FIFA 2026", monto, null);
+            var items = SincronizarCarritoNube();
+            string concepto = items.Count > 0
+                ? "CARRITO|" + string.Join(",", items.Select(x => x.AsientoCodigo))
+                : "Compra de boletos FIFA 2026";
+            var qr = Soap.GenerarCodigoQRPago(cedula, "TicketPremium FIFA 2027", concepto, monto, null);
             return Json(qr);
+        }
+
+        [HttpGet]
+        public IActionResult EstadoQRCarrito(string codigoQR)
+        {
+            if (ObtenerUsuario()?.Autenticado != true) return Unauthorized();
+            var st = Soap.ConsultarEstadoQR(codigoQR);
+            bool completado = st.Exito && st.Estado == "COMPLETADO";
+            if (completado)
+            {
+                GuardarCarrito(new List<CarritoItemWeb>());
+                PartidosController.InvalidarCache();
+            }
+            return Json(new { completado, facturaNumero = st.FacturaNumero, mensaje = st.Mensaje, monto = st.Monto });
         }
 
         [HttpPost]

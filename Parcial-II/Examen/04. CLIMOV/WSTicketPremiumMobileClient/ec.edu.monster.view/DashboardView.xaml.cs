@@ -22,6 +22,7 @@ namespace ec.edu.monster.view
         {
             InitializeComponent();
             _ctrl = ctrl;
+            Loaded += async (_, _) => { await _ctrl.SincronizarCarritoAsync(); ActualizarResumenCarrito(); };
             var ses = _ctrl.SesionActual!;
             LblUsuario.Text = $"{ses.NombreCompleto} ({ses.Rol})";
             TxtOcupanteNom.Text = ses.NombreCompleto;
@@ -29,6 +30,8 @@ namespace ec.edu.monster.view
             TxtCedulaComprador.Text = ses.Cedula;
             LblInfoComprador.Text = $"Cliente: {ses.NombreCompleto} ({ses.Cedula})";
 
+            PckGrupo.ItemsSource = GruposMundial.Opciones;
+            PckGrupo.SelectedIndex = 0;
             PckMetodo.SelectedIndex = 0;
             PckDivRapida.SelectedIndex = 0;
             PckDivOrigen.SelectedIndex = 0;
@@ -102,7 +105,12 @@ namespace ec.edu.monster.view
             if (EstadioVisualHost.Children.Count == 0)
                 await CargarEstadioVisualAsync(_partidoActual);
         }
-        private void OnTabCarrito(object? s, EventArgs e) { ActualizarResumenCarrito(); MostrarSeccion("carrito"); }
+        private async void OnTabCarrito(object? s, EventArgs e)
+        {
+            MostrarSeccion("carrito");
+            try { await _ctrl.SincronizarCarritoAsync(); } catch { }
+            ActualizarResumenCarrito();
+        }
         private async void OnTabCompras(object? s, EventArgs e) { MostrarSeccion("compras"); await CargarComprasYCreditosAsync(); }
         private void OnTabDivisas(object? s, EventArgs e) => MostrarSeccion("divisas");
         private void OnTabMapa(object? s, EventArgs e)
@@ -138,6 +146,7 @@ namespace ec.edu.monster.view
         {
             string q = TxtBuscarPartido.Text?.Trim() ?? "";
             ColPartidos.ItemsSource = _partidos.Where(p =>
+                (PckGrupo.SelectedIndex <= 0 || p.Grupo == PckGrupo.SelectedItem as string) &&
                 (string.IsNullOrEmpty(_filtroPais) || p.PaisCodigo.Equals(_filtroPais, StringComparison.OrdinalIgnoreCase)) &&
                 (string.IsNullOrEmpty(q) || p.TituloPartido.Contains(q, StringComparison.OrdinalIgnoreCase)
                     || p.EstadioNombre.Contains(q, StringComparison.OrdinalIgnoreCase)
@@ -146,7 +155,7 @@ namespace ec.edu.monster.view
         }
 
         private void OnBuscarPartido(object? s, EventArgs e) => AplicarFiltroPartidos();
-        private void OnFiltroPaisTodos(object? s, EventArgs e) { _filtroPais = ""; AplicarFiltroPartidos(); }
+        private void OnFiltroPaisTodos(object? s, EventArgs e) { _filtroPais = ""; PckGrupo.SelectedIndex = 0; TxtBuscarPartido.Text = ""; AplicarFiltroPartidos(); }
         private void OnFiltroPaisCan(object? s, EventArgs e) { _filtroPais = "CAN"; AplicarFiltroPartidos(); }
         private void OnFiltroPaisMex(object? s, EventArgs e) { _filtroPais = "MEX"; AplicarFiltroPartidos(); }
         private void OnFiltroPaisUsa(object? s, EventArgs e) { _filtroPais = "USA"; AplicarFiltroPartidos(); }
@@ -400,12 +409,28 @@ namespace ec.edu.monster.view
             ColAmortizacion.IsVisible = tabla.Count > 0;
         }
 
+        private async void OnEscanearQrCarrito(object? s, EventArgs e)
+        {
+            await Navigation.PushAsync(new EscanearQrPage(async code =>
+            {
+                _codigoQrCarrito = code;
+                PckMetodo.SelectedItem = "QR";
+                ActualizarResumenCarrito();
+                LblResultadoCompra.Text = $"✅ QR escaneado con cámara: {code}\nPresione PAGAR AHORA para debitar y emitir su factura.";
+                await Task.CompletedTask;
+            }));
+        }
+
         private async void OnGenerarQrCarrito(object? s, EventArgs e)
         {
+            try { await _ctrl.SincronizarCarritoAsync(); ActualizarResumenCarrito(); } catch { }
             decimal tot = CalcularTotalActual();
-            if (tot <= 0) { await DisplayAlertAsync("Aviso", "Agregue asientos al carrito primero.", "OK"); return; }
+            if (tot <= 0 || _ctrl.Carrito.Count == 0) { await DisplayAlertAsync("Aviso", "Agregue asientos al carrito primero.", "OK"); return; }
+            PckMetodo.SelectedItem = "QR";
+            tot = CalcularTotalActual();
             string ced = string.IsNullOrWhiteSpace(TxtCedulaComprador.Text) ? _ctrl.SesionActual!.Cedula : TxtCedulaComprador.Text.Trim();
-            var qr = await _ctrl.GenerarQRAsync(ced, "TicketPremium FIFA 2026", "Compra de boletos", tot);
+            string conceptoCarrito = "CARRITO|" + string.Join(",", _ctrl.Carrito.Select(x => x.AsientoCodigo));
+            var qr = await _ctrl.GenerarQRAsync(ced, "TicketPremium FIFA 2026", conceptoCarrito, tot);
             if (!qr.Exito) { LblResultadoCompra.Text = qr.Mensaje; return; }
             _codigoQrCarrito = qr.CodigoQR;
             if (!string.IsNullOrEmpty(qr.ImagenQRBase64))
@@ -413,7 +438,7 @@ namespace ec.edu.monster.view
                 ImgQrFactura.Source = ImageSource.FromStream(() => new MemoryStream(Convert.FromBase64String(qr.ImagenQRBase64)));
                 ImgQrFactura.IsVisible = true;
             }
-            LblResultadoCompra.Text = $"Código QR listo: {qr.CodigoQR} (${qr.Monto:F2}). Presione PAGAR AHORA.";
+            LblResultadoCompra.Text = $"Código QR listo: {qr.CodigoQR} (${qr.Monto:F2}). Escanea desde otro dispositivo o presiona PAGAR AHORA.";
         }
 
         private async void OnPagarCarrito(object? s, EventArgs e)
@@ -535,10 +560,35 @@ namespace ec.edu.monster.view
             await CargarQrDatosAsync();
         }
 
-        private async void OnConfirmarQR(object? s, EventArgs e)
+        private async void OnEscanearQrCamara(object? s, EventArgs e)
+        {
+            await Navigation.PushAsync(new EscanearQrPage(async code =>
+            {
+                TxtQrToken.Text = code;
+                LblQrRes.Text = $"✅ QR escaneado con cámara: {code}";
+                if (SwAutoPagarQr.IsToggled)
+                {
+                    await ConfirmarPagoQrActualAsync();
+                }
+            }));
+        }
+
+        private async void OnConfirmarQR(object? s, EventArgs e) => await ConfirmarPagoQrActualAsync();
+
+        private async Task ConfirmarPagoQrActualAsync()
         {
             var r = await _ctrl.ConfirmarQRAsync(TxtQrToken.Text?.Trim() ?? "", _ctrl.SesionActual!.Cedula);
-            LblQrRes.Text = r.Exito ? $"✅ Comprobante {r.NumeroOperacionBanco} | Debitado: ${r.Monto:F2} | Saldo: ${r.SaldoRestanteBanco:F2}" : r.Mensaje;
+            if (r.Exito && !string.IsNullOrEmpty(r.FacturaNumero))
+            {
+                LblQrRes.Text = $"✅ FACTURA #{r.FacturaNumero} EMITIDA Y PAGADA CON QR!\nOperación: {r.NumeroOperacionBanco} | Total: ${r.Monto:F2} | Saldo: ${r.SaldoRestanteBanco:F2}";
+                _ctrl.Carrito.Clear();
+                ActualizarResumenCarrito();
+                _ = CargarPartidosAsync();
+            }
+            else
+            {
+                LblQrRes.Text = r.Exito ? $"✅ Comprobante {r.NumeroOperacionBanco} | Debitado: ${r.Monto:F2} | Saldo: ${r.SaldoRestanteBanco:F2}" : r.Mensaje;
+            }
             await CargarQrDatosAsync();
         }
 
@@ -602,7 +652,7 @@ namespace ec.edu.monster.view
                     "Estadios" => await _ctrl.GuardarEstadioAsync(new EstadioDto { Codigo = TxtAdm1.Text ?? "", Nombre = TxtAdm2.Text ?? "", Ciudad = TxtAdm3.Text ?? "", CapacidadTotal = int.TryParse(TxtAdm4.Text, out int c) ? c : 50000, PaisCodigo = TxtAdm5.Text ?? "USA" }),
                     "Localidades" => await _ctrl.GuardarLocalidadAsync(new LocalidadDto { Codigo = TxtAdm1.Text ?? "", Descripcion = TxtAdm2.Text ?? "", Capacidad = int.TryParse(TxtAdm3.Text, out int cap) ? cap : 1000, PrecioBase = decimal.TryParse(TxtAdm4.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal pr) ? pr : 100, EstadioCodigo = TxtAdm5.Text ?? "EST-001" }),
                     "Clientes" => await _ctrl.GuardarClienteAdminAsync(new ClienteDto { Cedula = TxtAdm1.Text ?? "", Nombre = TxtAdm2.Text ?? "", Apellido = TxtAdm3.Text ?? "", FechaNacimiento = TxtAdm4.Text ?? "01/01/1995", Genero = "MASCULINO", Rol = string.IsNullOrWhiteSpace(TxtAdm5.Text) ? "CLIENTE" : TxtAdm5.Text }, "cliente123"),
-                    _ => await _ctrl.GuardarPartidoAsync(new PartidoCatalogoDto { Codigo = TxtAdm1.Text ?? "", EquipoLocal = TxtAdm2.Text ?? "", EquipoVisitante = TxtAdm3.Text ?? "", FechaHora = TxtAdm4.Text ?? "20/06/2026 18:00", EstadioCodigo = TxtAdm5.Text ?? "EST-001" })
+                    _ => await _ctrl.GuardarPartidoAsync(new PartidoCatalogoDto { Codigo = TxtAdm1.Text ?? "", EquipoLocal = TxtAdm2.Text ?? "", EquipoVisitante = TxtAdm3.Text ?? "", FechaHora = TxtAdm4.Text ?? DateTime.Today.AddDays(7).ToString("dd/MM/yyyy") + " 18:00", EstadioCodigo = TxtAdm5.Text ?? "EST-001" })
                 };
                 LblAdminMsg.Text = r.Mensaje;
                 await CargarAdminListaAsync();

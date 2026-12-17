@@ -5,8 +5,14 @@ namespace ec.edu.monster.model
 {
     public class FifaBddModel
     {
+        // Compatibilidad con bases que aún tienen el calendario original de demostración.
+        private static DateTime FechaPartidoDemo(DateTime fecha) =>
+            fecha >= new DateTime(2026, 6, 11) && fecha < new DateTime(2026, 7, 20)
+                ? fecha.AddYears(1)
+                : fecha;
+
         public static string ConnectionString { get; set; } = string.Empty;
-        public static string FechaReferenciaConfig { get; set; } = "01/06/2026";
+        public static string FechaReferenciaConfig { get; set; } = "NOW";
         private static readonly object CacheLock = new();
         private static List<PartidoFifaDto>? _partidosCache;
         private static DateTime _partidosCacheExpira = DateTime.MinValue;
@@ -31,7 +37,7 @@ namespace ec.edu.monster.model
             if (DateTime.TryParseExact(raw, formatos, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
                 return dt;
 
-            return new DateTime(2026, 6, 1);
+            return DateTime.Today;
         }
 
         private SqlConnection AbrirConexion()
@@ -91,7 +97,7 @@ namespace ec.edu.monster.model
             const string sql = @"
                 SELECT [Codigo], [EquipoLocal], [EquipoVisitante], [FechaHora], [EstadioCodigo]
                 FROM [dbo].[PartidosFutbol]
-                WHERE [FechaHora] >= @FechaRef;
+                WHERE [FechaHora] >= @FechaRef OR ([FechaHora] >= '20260611' AND [FechaHora] < '20260720');
 
                 SELECT [PartidoCodigo], [Disponibilidad]
                 FROM [dbo].[LocalidadesPartido];";
@@ -102,7 +108,9 @@ namespace ec.edu.monster.model
             var raw = new List<(string Cod, string Loc, string Vis, DateTime Fh, string Est)>();
             while (rd.Read())
             {
-                raw.Add((rd.GetString(0), rd.GetString(1), rd.GetString(2), rd.GetDateTime(3), rd.GetString(4)));
+                var fecha = FechaPartidoDemo(rd.GetDateTime(3));
+                if (fecha >= fechaRef)
+                    raw.Add((rd.GetString(0), rd.GetString(1), rd.GetString(2), fecha, rd.GetString(4)));
             }
             if (rd.NextResult())
             {
@@ -150,7 +158,7 @@ namespace ec.edu.monster.model
             cmd.Parameters.AddWithValue("@Codigo", codigoPartido);
             using var rd = cmd.ExecuteReader();
             if (!rd.Read()) return null;
-            DateTime fh = rd.GetDateTime(3);
+            DateTime fh = FechaPartidoDemo(rd.GetDateTime(3));
             return new PartidoFifaDto
             {
                 Codigo = rd.GetString(0),
@@ -423,7 +431,7 @@ namespace ec.edu.monster.model
             if (!DateTime.TryParseExact(partido.FechaHoraIso, formatos, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha) &&
                 !DateTime.TryParseExact(partido.FechaHora, formatos, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
             {
-                fecha = new DateTime(2026, 6, 15, 18, 0, 0);
+                fecha = DateTime.Today.AddDays(7).AddHours(18);
             }
 
             using var conn = AbrirConexion();

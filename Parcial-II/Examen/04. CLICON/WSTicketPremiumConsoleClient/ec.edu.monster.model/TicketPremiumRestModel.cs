@@ -56,6 +56,7 @@ namespace ec.edu.monster.model
 
     public class PartidoCatalogoDto
     {
+        public string Grupo => GruposMundial.Obtener(Codigo);
         public string Codigo { get; set; } = string.Empty;
         public string EquipoLocal { get; set; } = string.Empty;
         public string EquipoVisitante { get; set; } = string.Empty;

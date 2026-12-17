@@ -56,6 +56,7 @@ namespace ec.edu.monster.model
 
     public class PartidoCatalogoDto
     {
+        public string Grupo => GruposMundial.Obtener(Codigo);
         public string Codigo { get; set; } = string.Empty;
         public string EquipoLocal { get; set; } = string.Empty;
         public string EquipoVisitante { get; set; } = string.Empty;
@@ -356,6 +357,8 @@ namespace ec.edu.monster.model
             PostJson<RespuestaOperacionDto>("asientos/reservar", new { CodigoPartido = codigoPartido, CodigosAsiento = codigosAsiento, ClienteCedula = clienteCedula });
         public RespuestaOperacionDto LiberarAsientos(string[] codigosAsiento) =>
             PostJson<RespuestaOperacionDto>("asientos/liberar", codigosAsiento);
+        public List<CarritoItemWeb> ObtenerCarritoCliente(string cedula) =>
+            GetJson<List<CarritoItemWeb>>($"carrito/{Uri.EscapeDataString(cedula)}");
 
         public EvaluacionCreditoDto EvaluarCreditoDirecto(string cedula) => GetJson<EvaluacionCreditoDto>($"credito/evaluar/{Uri.EscapeDataString(cedula)}");
         public List<CuotaAmortizacionDto> SimularTablaAmortizacion(decimal monto, int plazoMeses) =>
@@ -396,6 +399,8 @@ namespace ec.edu.monster.model
             PostJson<PagoQRDto>("mashups/qr/generar", new { ClienteCedula = clienteCedula, Comercio = comercio, Concepto = concepto, Monto = monto, FacturaNumero = facturaNumero });
         public PagoQRDto ConfirmarPagoQRIndependiente(string codigoQR, string clienteCedula) =>
             PostJson<PagoQRDto>("mashups/qr/confirmar", new { CodigoQR = codigoQR, ClienteCedula = clienteCedula });
+        public PagoQRDto ConsultarEstadoQR(string codigoQR) =>
+            GetJson<PagoQRDto>($"mashups/qr/estado/{Uri.EscapeDataString(codigoQR)}");
         public List<PagoQRDto> ListarHistorialPagosQR(string? clienteCedula) =>
             GetJson<List<PagoQRDto>>(string.IsNullOrWhiteSpace(clienteCedula) ? "mashups/qr/historial" : $"mashups/qr/historial?cedula={Uri.EscapeDataString(clienteCedula)}");
     }

@@ -5,7 +5,7 @@
 }
 <div class="hero-banner">
     <h1>PAGOS CON CÓDIGO QR</h1>
-    <p>MASHUP QR &bull; GENERACIÓN QRCODER + LECTURA DE IMAGEN/CÁMARA + DÉBITO EN BANCO</p>
+    <p>MASHUP QR &bull; GENERACIÓN QRCODER + ESCÁNER CON CÁMARA / IMAGEN + DÉBITO EN BANCO</p>
 </div>
 
 @if (!string.IsNullOrEmpty(Model.Error))
@@ -46,14 +46,35 @@
     </div>
 
     <div class="card">
-        <h3 style="margin-top:0;color:var(--gold);">2. Escanear / Confirmar Pago QR</h3>
-        <form method="post" action="/Mashups/ConfirmarQR">
+        <h3 style="margin-top:0;color:var(--gold);">2. Escanear con Cámara / Confirmar Pago QR</h3>
+
+        <!-- Escáner de cámara en vivo -->
+        <div style="margin-bottom:14px;padding:12px;background:#091326;border:1px solid var(--border);border-radius:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <button type="button" id="btnIniciarCam" class="btn btn-gold btn-sm" onclick="iniciarCamaraQR()">&#128247; ABRIR CÁMARA QR</button>
+                <button type="button" id="btnDetenerCam" class="btn btn-danger btn-sm" style="display:none;" onclick="detenerCamaraQR()">&#9209; DETENER CÁMARA</button>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="chkAutoPagar" style="width:auto;" /> Confirmar pago automáticamente al escanear
+                </label>
+            </div>
+            <div id="camWrap" style="display:none;position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--gold);background:#000;">
+                <video id="qrVideo" playsinline autoplay muted style="width:100%;max-height:260px;object-fit:cover;display:block;"></video>
+                <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+                    <div style="width:170px;height:170px;border:3px solid #f0cc6b;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,0.35);"></div>
+                </div>
+            </div>
+            <div id="camStatus" style="font-size:12px;color:var(--muted);margin-top:6px;">
+                Usa la cámara para enfocar cualquier código QR generado y completar el pago.
+            </div>
+        </div>
+
+        <form method="post" action="/Mashups/ConfirmarQR" id="frmConfirmarQR">
             <div style="margin-bottom:10px;">
                 <label>Token / Código QR</label>
                 <input name="codigoQR" id="txtCodigoQR" placeholder="TP2026|..." required />
             </div>
             <div style="margin-bottom:12px;">
-                <label>Leer desde imagen QR (opcional, jsQR):</label>
+                <label>O leer desde archivo de imagen QR (jsQR):</label>
                 <input type="file" accept="image/*" onchange="leerImagenQR(this)" />
             </div>
             <button type="submit" class="btn btn-gold" style="width:100%;">CONFIRMAR Y DEBITAR PAGO QR</button>
@@ -92,6 +113,70 @@
 @section Scripts {
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
+    let qrStream = null;
+    let qrRafId = null;
+    const scanCanvas = document.createElement('canvas');
+    const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+    async function iniciarCamaraQR() {
+        const status = document.getElementById('camStatus');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            status.innerHTML = '<span style="color:#fca5a5;">Tu navegador no permite cámara en este origen (usa http://localhost:5231 o HTTPS).</span>';
+            return;
+        }
+        status.textContent = 'Solicitando permiso de cámara...';
+        try {
+            try {
+                qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+            } catch {
+                qrStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+            const video = document.getElementById('qrVideo');
+            video.srcObject = qrStream;
+            await video.play();
+            document.getElementById('camWrap').style.display = 'block';
+            document.getElementById('btnIniciarCam').style.display = 'none';
+            document.getElementById('btnDetenerCam').style.display = 'inline-flex';
+            status.innerHTML = '<span style="color:#f0cc6b;">Cámara activa: enfoca el código QR dentro del recuadro dorado...</span>';
+            escanearFrame();
+        } catch (err) {
+            status.innerHTML = '<span style="color:#fca5a5;">No se pudo abrir la cámara: ' + err.message + '</span>';
+        }
+    }
+
+    function escanearFrame() {
+        const video = document.getElementById('qrVideo');
+        if (!qrStream) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+            scanCanvas.width = video.videoWidth;
+            scanCanvas.height = video.videoHeight;
+            scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+            const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) {
+                document.getElementById('txtCodigoQR').value = code.data;
+                document.getElementById('camStatus').textContent = 'QR detectado.';
+                detenerCamaraQR();
+                if (document.getElementById('chkAutoPagar').checked) {
+                    document.getElementById('frmConfirmarQR').submit();
+                }
+                return;
+            }
+        }
+        qrRafId = requestAnimationFrame(escanearFrame);
+    }
+
+    function detenerCamaraQR() {
+        if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+        if (qrStream) {
+            qrStream.getTracks().forEach(t => t.stop());
+            qrStream = null;
+        }
+        document.getElementById('camWrap').style.display = 'none';
+        document.getElementById('btnIniciarCam').style.display = 'inline-flex';
+        document.getElementById('btnDetenerCam').style.display = 'none';
+    }
+
     function leerImagenQR(input) {
         const file = input.files?.[0];
         if (!file) return;
@@ -103,11 +188,20 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0);
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imgData.data, imgData.width, imgData.height);
-            if (code) document.getElementById('txtCodigoQR').value = code.data;
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+            if (code) {
+                document.getElementById('txtCodigoQR').value = code.data;
+                document.getElementById('camStatus').textContent = 'QR detectado.';
+                if (document.getElementById('chkAutoPagar').checked) {
+                    document.getElementById('frmConfirmarQR').submit();
+                }
+            }
+
+
             else alert('No se detectó un código QR válido en la imagen.');
         };
         img.src = URL.createObjectURL(file);
     }
+    window.addEventListener('beforeunload', detenerCamaraQR);
 </script>
 }

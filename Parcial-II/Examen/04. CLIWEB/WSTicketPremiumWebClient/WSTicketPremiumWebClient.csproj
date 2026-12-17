@@ -17,4 +17,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../04. CONFIG/GruposMundial.cs" Link="ec.edu.monster.model/GruposMundial.cs" />
+  </ItemGroup>
 </Project>

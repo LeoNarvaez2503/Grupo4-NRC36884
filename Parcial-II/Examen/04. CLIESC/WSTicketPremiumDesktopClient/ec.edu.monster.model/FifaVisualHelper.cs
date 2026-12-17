@@ -43,7 +43,7 @@ namespace ec.edu.monster.model
             ["EST-009"] = ("68,500", "Silicon Valley · Santa Clara, California", "USA"),
             ["EST-010"] = ("65,878", "Nueva Inglaterra · Foxborough, Boston", "USA"),
             ["EST-011"] = ("64,767", "Sede Tercer Puesto · Miami Gardens, Florida", "USA"),
-            ["EST-012"] = ("83,264", "Estadio Inaugural FIFA 2026 (3 veces mundialista)", "MEX"),
+            ["EST-012"] = ("83,264", "Estadio Inaugural FIFA 2027 (3 veces mundialista)", "MEX"),
             ["EST-013"] = ("53,500", "El Gigante de Acero · Guadalupe, Monterrey", "MEX"),
             ["EST-014"] = ("49,850", "Diseño volcánico · Zapopan, Guadalajara", "MEX"),
             ["EST-015"] = ("54,500", "Techo retráctil · Vancouver, Columbia Británica", "CAN"),
@@ -90,7 +90,7 @@ namespace ec.edu.monster.model
             EstadioMeta.TryGetValue(estadioCodigo ?? "", out var m) ? m.Capacidad : "65,000+";
 
         public static string ObtenerDestacadoEstadio(string? estadioCodigo) =>
-            EstadioMeta.TryGetValue(estadioCodigo ?? "", out var m) ? m.Destacado : "Sede Oficial Copa Mundial FIFA 2026";
+            EstadioMeta.TryGetValue(estadioCodigo ?? "", out var m) ? m.Destacado : "Sede Oficial Copa Mundial FIFA 2027";
 
         public static Image? ObtenerMascotasImage() => CargarImagenLocal("mascotas_fifa2026.jpg");
 

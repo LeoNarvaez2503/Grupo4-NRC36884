@@ -1186,7 +1186,7 @@ DefaultChar=_
 Script=.convert_code(%Code%,&quot; &quot;)
 ConvTable=
 ConvTablePath=%_HOME%\Resource Files\Conversion Tables</a:ModelOptionsText>
-<a:RepositoryFilename>c:\Users\MeatPuppets\Desktop\Grupo4-NRC36884\Parcial-II\Talleres-Grupales\TG.1.1 PAO202651_SOAP_JAVA_CONBDD_NRC36884_GR04\01. UML\03. DIAGRAMAS\05_ARQUITECTURA\Arquitectura.eam</a:RepositoryFilename>
+<a:RepositoryFilename>%[PRJ_ROOT_DIR]%\Arquitectura.eam</a:RepositoryFilename>
 <c:ExtendedModelDefinitions>
 <o:Shortcut Id="o3">
 <a:ObjectID>5EDEF29A-550E-4C2D-803F-1535903FA1CD</a:ObjectID>
@@ -1223,8 +1223,8 @@ Snap Grid=No
 Constrain Labels=Yes
 Display Grid=No
 Show Page Delimiter=Yes
-Show Links intersections=Yes
-Activate automatic link routing=Yes
+Show Links intersections=No
+Activate automatic link routing=No
 Grid size=800
 Graphic unit=2
 Window color=255 255 255
@@ -2803,8 +2803,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o5">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-625,1600), (7399,14400))</a:Rect>
-<a:ListOfPoints>((6999,14000),(0,14000),(0,2000))</a:ListOfPoints>
+<a:Rect>((-225,1998), (11998,25998))</a:Rect>
+<a:ListOfPoints>((11998,25998),(11998,14800),(0,14800),(0,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2823,8 +2823,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o9">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-625,-18400), (625,-7600))</a:Rect>
-<a:ListOfPoints>((0,-8000),(0,-18000))</a:ListOfPoints>
+<a:Rect>((-225,-29600), (225,-17400))</a:Rect>
+<a:ListOfPoints>((0,-17400),(0,-29600))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2843,8 +2843,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o13">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-400,1375), (21399,14400))</a:Rect>
-<a:ListOfPoints>((20999,14000),(20999,2000),(0,2000))</a:ListOfPoints>
+<a:Rect>((-225,1998), (35998,25998))</a:Rect>
+<a:ListOfPoints>((35998,25998),(35998,16800),(0,16800),(0,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2863,8 +2863,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o16">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((6599,1375), (21399,14400))</a:Rect>
-<a:ListOfPoints>((6999,14000),(6999,2000),(20999,2000))</a:ListOfPoints>
+<a:Rect>((11998,1998), (21223,25998))</a:Rect>
+<a:ListOfPoints>((11998,25998),(11998,11400),(20998,11400),(20998,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2883,8 +2883,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o19">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-21400,1375), (400,14400))</a:Rect>
-<a:ListOfPoints>((-21000,14000),(-21000,2000),(0,2000))</a:ListOfPoints>
+<a:Rect>((-36000,1998), (225,25998))</a:Rect>
+<a:ListOfPoints>((-36000,25998),(-36000,18200),(0,18200),(0,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2903,8 +2903,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o22">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-21625,-8400), (-6600,14400))</a:Rect>
-<a:ListOfPoints>((-7000,14000),(-21000,14000),(-21000,-8000))</a:ListOfPoints>
+<a:Rect>((-21225,1998), (-12000,25998))</a:Rect>
+<a:ListOfPoints>((-12000,25998),(-12000,11400),(-21000,11400),(-21000,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2923,8 +2923,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o26">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-21400,1600), (-6600,14625))</a:Rect>
-<a:ListOfPoints>((-21000,2000),(-21000,14000),(-7000,14000))</a:ListOfPoints>
+<a:Rect>((-40000,1998), (-11775,25998))</a:Rect>
+<a:ListOfPoints>((-40000,1998),(-40000,13600),(-12000,13600),(-12000,25998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2943,8 +2943,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o29">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-625,-8400), (625,2400))</a:Rect>
-<a:ListOfPoints>((0,2000),(0,-8000))</a:ListOfPoints>
+<a:Rect>((-225,-15000), (225,1998))</a:Rect>
+<a:ListOfPoints>((0,1998),(0,-15000))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2963,8 +2963,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o31">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-7400,1600), (625,14400))</a:Rect>
-<a:ListOfPoints>((-7000,14000),(0,14000),(0,2000))</a:ListOfPoints>
+<a:Rect>((-12000,1998), (225,25998))</a:Rect>
+<a:ListOfPoints>((-12000,25998),(-12000,16400),(0,16400),(0,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -2983,8 +2983,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o33">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-7400,1375), (21399,14400))</a:Rect>
-<a:ListOfPoints>((-7000,14000),(-7000,2000),(20999,2000))</a:ListOfPoints>
+<a:Rect>((-12000,1998), (21223,25998))</a:Rect>
+<a:ListOfPoints>((-12000,25998),(-12000,8000),(20998,8000),(20998,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -3003,8 +3003,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o35">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-7400,-8625), (21399,14400))</a:Rect>
-<a:ListOfPoints>((-7000,14000),(-7000,-8000),(20999,-8000))</a:ListOfPoints>
+<a:Rect>((-12000,1998), (40223,25998))</a:Rect>
+<a:ListOfPoints>((-12000,25998),(-12000,6400),(39998,6400),(39998,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -3023,8 +3023,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o38">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((-21400,-8625), (7399,14400))</a:Rect>
-<a:ListOfPoints>((6999,14000),(6999,-8000),(-21000,-8000))</a:ListOfPoints>
+<a:Rect>((-21225,1998), (11998,25998))</a:Rect>
+<a:ListOfPoints>((11998,25998),(11998,9600),(-21000,9600),(-21000,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -3043,8 +3043,8 @@ Shadow=0</a:DisplayPreferences>
 <o:ApplicationLinkSymbol Id="o40">
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
-<a:Rect>((20373,-8400), (21623,14400))</a:Rect>
-<a:ListOfPoints>((20998,14000),(20998,-8000))</a:ListOfPoints>
+<a:Rect>((35998,1998), (40223,25998))</a:Rect>
+<a:ListOfPoints>((35998,25998),(35998,13600),(39998,13600),(39998,1998))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>8540968</a:LineColor>
@@ -3064,7 +3064,8 @@ Shadow=0</a:DisplayPreferences>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-23400,11600), (-18600,16399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-38400,23598), (-33600,28398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3075,7 +3076,7 @@ LABL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>9BA3E6D9-F66B-42D6-A510-EEE6A3E16C65</a:CustomPictureID>
+<a:CustomPictureID>5FC71018-01AF-49CF-BA83-8B4524003895</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3086,7 +3087,8 @@ LABL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-9400,11600), (-4600,16399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-14400,23598), (-9600,28398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3097,7 +3099,7 @@ LABL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>9BA3E6D9-F66B-42D6-A510-EEE6A3E16C65</a:CustomPictureID>
+<a:CustomPictureID>5FC71018-01AF-49CF-BA83-8B4524003895</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3108,7 +3110,8 @@ LABL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((4599,11600), (9399,16399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((9598,23598), (14398,28398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3119,7 +3122,7 @@ LABL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>9BA3E6D9-F66B-42D6-A510-EEE6A3E16C65</a:CustomPictureID>
+<a:CustomPictureID>5FC71018-01AF-49CF-BA83-8B4524003895</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3130,7 +3133,8 @@ LABL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((18599,11600), (23399,16399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((33598,23598), (38398,28398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3141,7 +3145,7 @@ LABL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>9BA3E6D9-F66B-42D6-A510-EEE6A3E16C65</a:CustomPictureID>
+<a:CustomPictureID>5FC71018-01AF-49CF-BA83-8B4524003895</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3152,7 +3156,8 @@ LABL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-23400,-400), (-18600,4399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-42400,-402), (-37600,4398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3164,7 +3169,7 @@ PROL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>04BF6CC2-72DF-4C15-806F-F31A53EA5FF9</a:CustomPictureID>
+<a:CustomPictureID>73B08BE4-5E49-443B-A277-5A917746A85A</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3175,7 +3180,8 @@ PROL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-2400,-10400), (2400,-5601))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-2400,-17400), (2400,-12600))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3187,7 +3193,7 @@ PROL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>04BF6CC2-72DF-4C15-806F-F31A53EA5FF9</a:CustomPictureID>
+<a:CustomPictureID>73B08BE4-5E49-443B-A277-5A917746A85A</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3198,7 +3204,8 @@ PROL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-23400,-10400), (-18600,-5601))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-23400,-402), (-18600,4398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3210,7 +3217,7 @@ PROL 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>04BF6CC2-72DF-4C15-806F-F31A53EA5FF9</a:CustomPictureID>
+<a:CustomPictureID>73B08BE4-5E49-443B-A277-5A917746A85A</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3221,7 +3228,8 @@ PROL 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-2400,-400), (2400,4399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-2400,-402), (2400,4398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3233,7 +3241,7 @@ STYP 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>8EB54389-4C79-4D0C-8254-0CA5E822F9E8</a:CustomPictureID>
+<a:CustomPictureID>8B7A65A5-0957-4DB1-A99C-A36DBE5FA47C</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3244,7 +3252,8 @@ STYP 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((18599,-400), (23399,4399))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((18598,-402), (23398,4398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3256,7 +3265,7 @@ STYP 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>8EB54389-4C79-4D0C-8254-0CA5E822F9E8</a:CustomPictureID>
+<a:CustomPictureID>8B7A65A5-0957-4DB1-A99C-A36DBE5FA47C</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3267,7 +3276,8 @@ STYP 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((18599,-10400), (23399,-5601))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((37598,-402), (42398,4398))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3279,7 +3289,7 @@ STYP 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>8EB54389-4C79-4D0C-8254-0CA5E822F9E8</a:CustomPictureID>
+<a:CustomPictureID>8B7A65A5-0957-4DB1-A99C-A36DBE5FA47C</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>
@@ -3290,7 +3300,8 @@ STYP 0 Arial,8,N</a:FontList>
 <a:CreationDate>1797045825</a:CreationDate>
 <a:ModificationDate>1797045826</a:ModificationDate>
 <a:IconMode>2</a:IconMode>
-<a:Rect>((-2400,-20400), (2400,-15601))</a:Rect>
+<a:EmptyAreaSize>(2400, 2400)</a:EmptyAreaSize>
+<a:Rect>((-2400,-34400), (2400,-29600))</a:Rect>
 <a:LineColor>9733219</a:LineColor>
 <a:FillColor>15986392</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3303,7 +3314,7 @@ DATY 0 Arial,8,N</a:FontList>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:CustomPictureType>3</a:CustomPictureType>
 <a:CustomTextMode>1</a:CustomTextMode>
-<a:CustomPictureID>33EC05BE-854D-4AE7-9D7D-BA55CE4E1B93</a:CustomPictureID>
+<a:CustomPictureID>69958FCF-02ED-40DF-AAE1-DC609A0AD741</a:CustomPictureID>
 <a:GradientEndColor>16777215</a:GradientEndColor>
 <a:KeepAspect>1</a:KeepAspect>
 <c:Object>

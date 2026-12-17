@@ -11,7 +11,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
+    <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.17" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,5 +23,8 @@
     <None Include="Assets\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../04. CONFIG/GruposMundial.cs" Link="ec.edu.monster.model/GruposMundial.cs" />
   </ItemGroup>
 </Project>

@@ -1,10 +1,10 @@
 @startuml
 left to right direction
 title Casos de Uso General - EurekaBank TG.1.4 (REST DotNet)
-actor "Cajero (Ventanilla)" as Cajero
-actor "Gerente de Sucursal" as Gerente
-actor "Superadmin Monster" as Monster
-actor "Cliente Titular" as Cliente
+actor "Cliente Consola" as Consola
+actor "Cliente Escritorio" as Escritorio
+actor "Cliente Web" as Web
+actor "Cliente Móvil" as Movil
 
 rectangle "Sistema EurekaBank (REST/JSON)" {
   usecase "Configurar Endpoint Servidor" as UC_CFG
@@ -24,26 +24,61 @@ rectangle "Sistema EurekaBank (REST/JSON)" {
 
 }
 
-Cajero --> UC_CFG
-Cajero --> UC_AUTH
-Cajero --> UC_LOGOUT
-Cajero --> UC_SUC
-Cajero --> UC_CTAS
-Cajero --> UC_DNI
-Cajero --> UC_MOV
-Cajero --> UC_DEP
-Cajero --> UC_RET
-Cajero --> UC_TRF
-Cajero --> UC_MASH
-Gerente --> UC_AUTH
-Gerente --> UC_CTAS
-Gerente --> UC_MOV
-Gerente --> UC_DESB
-Monster --> UC_AUTH
-Monster --> UC_BLOQ
-Monster --> UC_DESB
-Cliente --> UC_DNI
-Cliente --> UC_MOV
+Consola --> UC_CFG
+Consola --> UC_AUTH
+Consola --> UC_LOGOUT
+Consola --> UC_SUC
+Consola --> UC_CTAS
+Consola --> UC_DNI
+Consola --> UC_MOV
+Consola --> UC_DEP
+Consola --> UC_RET
+Consola --> UC_TRF
+Consola --> UC_MASH
+Consola --> UC_BLOQ
+Consola --> UC_DESB
+
+Escritorio --> UC_CFG
+Escritorio --> UC_AUTH
+Escritorio --> UC_LOGOUT
+Escritorio --> UC_SUC
+Escritorio --> UC_CTAS
+Escritorio --> UC_DNI
+Escritorio --> UC_MOV
+Escritorio --> UC_DEP
+Escritorio --> UC_RET
+Escritorio --> UC_TRF
+Escritorio --> UC_MASH
+Escritorio --> UC_BLOQ
+Escritorio --> UC_DESB
+
+Web --> UC_CFG
+Web --> UC_AUTH
+Web --> UC_LOGOUT
+Web --> UC_SUC
+Web --> UC_CTAS
+Web --> UC_DNI
+Web --> UC_MOV
+Web --> UC_DEP
+Web --> UC_RET
+Web --> UC_TRF
+Web --> UC_MASH
+Web --> UC_BLOQ
+Web --> UC_DESB
+
+Movil --> UC_CFG
+Movil --> UC_AUTH
+Movil --> UC_LOGOUT
+Movil --> UC_SUC
+Movil --> UC_CTAS
+Movil --> UC_DNI
+Movil --> UC_MOV
+Movil --> UC_DEP
+Movil --> UC_RET
+Movil --> UC_TRF
+Movil --> UC_MASH
+Movil --> UC_BLOQ
+Movil --> UC_DESB
 
 
 UC_DEP ..> UC_VAL : <<include>>

@@ -120,6 +120,19 @@ namespace ec.edu.monster.model
         public string NombreOcupante { get; set; } = string.Empty;
         public string CedulaOcupante { get; set; } = string.Empty;
     }
+    public class CarritoReservaDto
+    {
+        public string PartidoCodigo { get; set; } = string.Empty;
+        public string PartidoNombre { get; set; } = string.Empty;
+        public string EstadioNombre { get; set; } = string.Empty;
+        public string FechaPartido { get; set; } = string.Empty;
+        public string LocalidadCodigo { get; set; } = string.Empty;
+        public string LocalidadNombre { get; set; } = string.Empty;
+        public string AsientoCodigo { get; set; } = string.Empty;
+        public decimal PrecioUnitario { get; set; }
+        public string NombreOcupante { get; set; } = string.Empty;
+        public string CedulaOcupante { get; set; } = string.Empty;
+    }
     public class CompraSolicitudDto
     {
         public string ClienteCedula { get; set; } = string.Empty;

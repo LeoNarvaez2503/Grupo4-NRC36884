@@ -17,6 +17,35 @@ namespace ec.edu.monster.controller
         protected void GuardarCarrito(List<CarritoItemWeb> items) =>
             HttpContext.Session.SetObj(KeyCarrito, items);
 
+        protected List<CarritoItemWeb> SincronizarCarritoNube()
+        {
+            var u = ObtenerUsuario();
+            var locales = ObtenerCarrito();
+            if (u == null || !u.Autenticado || string.IsNullOrWhiteSpace(u.Cedula))
+                return locales;
+
+            try
+            {
+                var remotos = Soap.ObtenerCarritoCliente(u.Cedula);
+                var mapLocal = locales.ToDictionary(x => x.AsientoCodigo, StringComparer.OrdinalIgnoreCase);
+                foreach (var r in remotos)
+                {
+                    if (mapLocal.TryGetValue(r.AsientoCodigo, out var loc))
+                    {
+                        if (!string.IsNullOrWhiteSpace(loc.NombreOcupante)) r.NombreOcupante = loc.NombreOcupante;
+                        if (!string.IsNullOrWhiteSpace(loc.CedulaOcupante)) r.CedulaOcupante = loc.CedulaOcupante;
+                    }
+                }
+                GuardarCarrito(remotos);
+                ViewBag.CarritoCount = remotos.Count;
+                return remotos;
+            }
+            catch
+            {
+                return locales;
+            }
+        }
+
         protected IActionResult? RequiereLogin()
         {
             var u = ObtenerUsuario();

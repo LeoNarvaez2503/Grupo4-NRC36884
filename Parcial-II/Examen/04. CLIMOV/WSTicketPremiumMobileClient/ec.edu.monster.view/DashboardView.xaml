@@ -137,7 +137,7 @@
             </ScrollView>
 
             <!-- ==================== 2. PARTIDOS CON BANDERAS Y FOTOS ==================== -->
-            <Grid x:Name="SecPartidos" RowDefinitions="Auto,Auto,*" RowSpacing="8" IsVisible="False">
+            <Grid x:Name="SecPartidos" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" IsVisible="False">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                     <Entry x:Name="TxtBuscarPartido" Grid.Column="0" Placeholder="Buscar selección, estadio o código..." TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceColor}" />
                     <Button Grid.Column="1" Text="Buscar" Clicked="OnBuscarPartido" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="8" />
@@ -150,7 +150,9 @@
                     <Button Text="🇺🇸 USA" Clicked="OnFiltroPaisUsa" BackgroundColor="#0047AB" TextColor="White" FontSize="11" FontAttributes="Bold" HeightRequest="32" CornerRadius="16" />
                 </HorizontalStackLayout>
 
-                <CollectionView x:Name="ColPartidos" Grid.Row="2" SelectionMode="Single" SelectionChanged="OnPartidoSeleccionado">
+                <Picker Grid.Row="2" x:Name="PckGrupo" Title="Grupo del Mundial" SelectedIndexChanged="OnBuscarPartido"
+                        TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceColor}" />
+                <CollectionView x:Name="ColPartidos" Grid.Row="3" SelectionMode="Single" SelectionChanged="OnPartidoSeleccionado">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Border BackgroundColor="{DynamicResource SurfaceColor}" Stroke="{Binding ColorSede}" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Margin="0,5" Padding="0">
@@ -164,6 +166,7 @@
                                                 <Border Grid.Column="0" BackgroundColor="#CC070D19" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="7,2">
                                                     <HorizontalStackLayout Spacing="4">
                                                         <Image Source="{Binding BanderaSedeUrl}" WidthRequest="16" HeightRequest="11" Aspect="AspectFill" />
+                                                        <Label Text="{Binding Grupo}" TextColor="White" FontSize="10" FontAttributes="Bold" />
                                                         <Label Text="{Binding Codigo}" TextColor="White" FontSize="10" FontAttributes="Bold" />
                                                     </HorizontalStackLayout>
                                                 </Border>
@@ -333,6 +336,7 @@
                                 <Button Grid.Column="1" Text="Generar QR Pago" Clicked="OnGenerarQrCarrito" BackgroundColor="{DynamicResource SurfaceAltColor}" TextColor="{DynamicResource OutlineColor}" BorderColor="{DynamicResource OutlineColor}" BorderWidth="1" FontSize="12" FontAttributes="Bold" />
                             </Grid>
 
+                            <Button Text="📷 ESCANEAR QR CON CÁMARA" Clicked="OnEscanearQrCarrito" BackgroundColor="#12213D" TextColor="#F0CC6B" BorderColor="#D9B24C" BorderWidth="1" FontSize="12" FontAttributes="Bold" CornerRadius="8" HeightRequest="38" />
                             <Button Text="PAGAR AHORA" Clicked="OnPagarCarrito" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" HeightRequest="44" />
                             <Button Text="Vaciar Carrito" Clicked="OnVaciarCarrito" BackgroundColor="#D80621" TextColor="White" CornerRadius="9" HeightRequest="38" />
 
@@ -438,6 +442,11 @@
                             <Button Text="GENERAR CÓDIGO QR" Clicked="OnGenerarQR" BackgroundColor="{DynamicResource PrimaryBgColor}" TextColor="{DynamicResource PrimaryTextColor}" FontAttributes="Bold" CornerRadius="9" />
                             <Image x:Name="ImgQrMashup" HeightRequest="170" IsVisible="False" BackgroundColor="White" />
                             <Label Text="2. CONFIRMAR / DEBITAR PAGO QR" TextColor="{DynamicResource GoldColor}" FontAttributes="Bold" Margin="0,6,0,0" />
+                            <Button Text="📷 ESCANEAR QR CON CÁMARA" Clicked="OnEscanearQrCamara" BackgroundColor="#D9B24C" TextColor="#0B1221" FontAttributes="Bold" CornerRadius="8" HeightRequest="44" />
+                            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                                <Label Grid.Column="0" Text="Confirmar y debitar automáticamente al escanear" TextColor="#CBD5E1" FontSize="12" VerticalTextAlignment="Center" />
+                                <Switch x:Name="SwAutoPagarQr" Grid.Column="1" IsToggled="False" OnColor="#16A34A" ThumbColor="#F0CC6B" />
+                            </Grid>
                             <Entry x:Name="TxtQrToken" Placeholder="Token QR (TP2026|...)" TextColor="{DynamicResource TextColor}" BackgroundColor="{DynamicResource SurfaceAltColor}" />
                             <Button Text="CONFIRMAR Y DEBITAR PAGO QR" Clicked="OnConfirmarQR" BackgroundColor="#00843D" TextColor="White" FontAttributes="Bold" CornerRadius="9" />
                             <Label x:Name="LblQrRes" TextColor="{DynamicResource OkTextColor}" FontSize="12" FontAttributes="Bold" />

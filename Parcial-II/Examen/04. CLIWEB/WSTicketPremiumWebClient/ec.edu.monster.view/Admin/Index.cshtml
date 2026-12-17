@@ -30,7 +30,7 @@
             <div><label>Código</label><input name="Codigo" id="pCod" placeholder="PAR-105" required /></div>
             <div><label>Equipo Local</label><input name="EquipoLocal" id="pLoc" required /></div>
             <div><label>Equipo Visitante</label><input name="EquipoVisitante" id="pVis" required /></div>
-            <div><label>Fecha/Hora (dd/MM/yyyy HH:mm)</label><input name="FechaHora" id="pFec" value="20/06/2026 18:00" required /></div>
+            <div><label>Fecha/Hora (dd/MM/yyyy HH:mm)</label><input name="FechaHora" id="pFec" value="@(DateTime.Today.AddDays(7).ToString("dd/MM/yyyy")) 18:00" required /></div>
             <div>
                 <label>Estadio</label>
                 <select name="EstadioCodigo" id="pEst">

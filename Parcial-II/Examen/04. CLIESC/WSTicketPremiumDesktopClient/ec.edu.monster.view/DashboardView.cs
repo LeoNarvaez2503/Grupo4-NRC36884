@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.Web.WebView2.WinForms;
 using ec.edu.monster.controller;
 using ec.edu.monster.model;
 
@@ -26,6 +27,7 @@ namespace ec.edu.monster.view
         private string _filtroPais = "";
         private int _paginaActual = 0;
         private const int TamPagina = 9;
+        private readonly ComboBox _grupo = new() { Width = 155, DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly TextBox _txtFiltroPartido = new() { Width = 280 };
         private readonly FlowLayoutPanel _flowPartidos = new();
         private readonly Label _lblPaginacion = new() { AutoSize = true };
@@ -109,9 +111,14 @@ namespace ec.edu.monster.view
         private readonly Label _lblCabeceraReporte = new() { AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold) };
         private readonly DataGridView _dgvReporte = CrearGrid();
 
+        private readonly System.Windows.Forms.Timer _qrPollTimer = new() { Interval = 2500 };
+        private readonly WebView2 _webMapa = new() { Dock = DockStyle.Fill };
+        private bool _webMapaInicializado = false;
         public DashboardView(AppControlador ctrl)
         {
             _ctrl = ctrl;
+            _qrPollTimer.Tick += (_, _) => VerificarPagoQrRemoto();
+            FormClosed += (_, _) => _qrPollTimer.Dispose();
             var ses = _ctrl.SesionActual!;
             Text = $"TicketPremium FIFA 2026 (#WeAre26) — {ses.NombreCompleto} [{ses.Rol}]";
             Size = new Size(1340, 820);
@@ -273,9 +280,9 @@ namespace ec.edu.monster.view
 
             if (key == "partidos" && _partidosCache.Count == 0) CargarPartidos();
             else if (key == "asientos" && _pnlEstadioBoard.Controls.Count == 0) CargarAsientos(_partidoActual);
-            else if (key == "carrito") RefrescarCarrito();
+            else if (key == "carrito") { try { _ctrl.SincronizarCarritoDesdeServidor(); } catch { } RefrescarCarrito(); }
             else if (key == "compras") CargarComprasYCreditos();
-            else if (key == "mapa" && _estadiosMapaCache.Count == 0) CargarEstadiosMapa();
+            else if (key == "mapa") { if (_estadiosMapaCache.Count == 0) CargarEstadiosMapa(); _ = InicializarMapaWebViewAsync(); }
             else if (key == "qr") CargarHistorialQr();
             else if (key == "admin" && _dgvCrud.DataSource == null) CargarCrud();
         }
@@ -348,14 +355,15 @@ namespace ec.edu.monster.view
             hosts.Controls.Add(CrearChipSede("MEX", "MÉXICO", FifaTheme.WcGreen));
             hosts.Controls.Add(CrearChipSede("USA", "ESTADOS UNIDOS", FifaTheme.WcBlue));
 
-            var lblH1 = new Label { Text = "MUNDIAL DE FÚTBOL\nFIFA 2026 • #WeAre26", Dock = DockStyle.Top, Height = 82, Font = new Font("Segoe UI", 22, FontStyle.Bold), Tag = "title" };
+            var lblH1 = new Label { Text = "MUNDIAL DE FÚTBOL\nFIFA 2026 • #WeAre26", Dock = DockStyle.Top, Padding = new Padding(0, 14, 0, 8), Font = new Font("Segoe UI", 22, FontStyle.Bold), Tag = "title" };
             var lblP = new Label
             {
-                Text = "Vive la emoción del torneo más grande del planeta. Elige tus asientos viendo cada estadio real de Norteamérica con servicios RESTful .NET, Core Bancario y Mashups en vivo.",
-                Dock = DockStyle.Top, Height = 64, Font = new Font("Segoe UI", 10f), Tag = "muted"
+                Text = "Explora los partidos por grupo, conoce los estadios y elige tus asientos.",
+                Dock = DockStyle.Top, Padding = new Padding(0, 0, 0, 14), Font = new Font("Segoe UI", 10f), Tag = "muted"
             };
 
-            var kpis = new TableLayoutPanel { Dock = DockStyle.Top, Height = 82, ColumnCount = 4, Padding = new Padding(0, 8, 0, 8), Tag = "card" };
+            var kpis = new TableLayoutPanel { Dock = DockStyle.Top, Height = 94, RowCount = 1, ColumnCount = 4, Padding = new Padding(0, 8, 0, 8), Tag = "card" };
+            kpis.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             for (int i = 0; i < 4; i++) kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
             kpis.Controls.Add(CrearKpi("3", "PAÍSES SEDE", FifaTheme.WcRed), 0, 0);
             kpis.Controls.Add(CrearKpi("48", "SELECCIONES", FifaTheme.WcGreen), 1, 0);
@@ -363,12 +371,18 @@ namespace ec.edu.monster.view
             kpis.Controls.Add(CrearKpi("16", "ESTADIOS", Color.FromArgb(182, 130, 9)), 3, 0);
 
             var actions = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(0, 12, 0, 0), Tag = "card" };
-            var bPar = CrearBoton("⚽ VER PARTIDOS Y BANDERAS", "primary", 215, 38);
+            var bPar = CrearBoton("⚽ VER PARTIDOS", "primary", 160, 38);
             bPar.Click += (_, _) => MostrarVista("partidos");
-            var bMap = CrearBoton("🌎 MAPA DE ESTADIOS", "outline", 165, 38);
+            var bMap = CrearBoton("🌎 VER MAPA", "outline", 136, 38);
             bMap.Click += (_, _) => MostrarVista("mapa");
             var bDiv = CrearBoton("💱 DIVISAS", "outline", 110, 38);
             bDiv.Click += (_, _) => MostrarVista("divisas");
+            foreach (var boton in new[] { bPar, bMap, bDiv })
+            {
+                boton.AutoSize = true;
+                boton.MinimumSize = boton.Size;
+                boton.Padding = new Padding(8, 2, 8, 2);
+            }
             actions.Controls.AddRange(new Control[] { bPar, bMap, bDiv });
 
             left.Controls.Add(actions);
@@ -382,9 +396,9 @@ namespace ec.edu.monster.view
             var pic = new PictureBox { Dock = DockStyle.Top, Height = 285, SizeMode = PictureBoxSizeMode.Zoom, Image = FifaVisualHelper.ObtenerMascotasImage(), BackColor = Color.FromArgb(14, 26, 48) };
             var mascGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Padding = new Padding(6), Tag = "subpanel" };
             for (int i = 0; i < 3; i++) mascGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3f));
-            mascGrid.Controls.Add(CrearMascotCard("CAN", "Maple™", "Alce canadiense\nArquero (#D80621)", FifaTheme.WcRed), 0, 0);
-            mascGrid.Controls.Add(CrearMascotCard("MEX", "Zayu™", "Jaguar mexicano\nDelantero (#00843D)", FifaTheme.WcGreen), 1, 0);
-            mascGrid.Controls.Add(CrearMascotCard("USA", "Clutch™", "Águila EE. UU.\nMedio (#0047AB)", FifaTheme.WcBlue), 2, 0);
+            mascGrid.Controls.Add(CrearMascotCard("CAN", "Maple™", "Alce canadiense\nArquero", FifaTheme.WcRed), 0, 0);
+            mascGrid.Controls.Add(CrearMascotCard("MEX", "Zayu™", "Jaguar mexicano\nDelantero", FifaTheme.WcGreen), 1, 0);
+            mascGrid.Controls.Add(CrearMascotCard("USA", "Clutch™", "Águila EE. UU.\nMediocampista", FifaTheme.WcBlue), 2, 0);
             right.Controls.Add(mascGrid);
             right.Controls.Add(pic);
 
@@ -393,15 +407,42 @@ namespace ec.edu.monster.view
 
             // Tira de 4 módulos
             var strip = new TableLayoutPanel { Dock = DockStyle.Top, Height = 128, ColumnCount = 4, Padding = new Padding(0, 14, 0, 0), Tag = "bg" };
+            strip.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             for (int i = 0; i < 4; i++) strip.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-            strip.Controls.Add(CrearFeatureTile("✅ Pago en Efectivo", "12% de descuento inmediato + IVA 15% con emisión instantánea de factura.", FifaTheme.WcGreen), 0, 0);
-            strip.Controls.Add(CrearFeatureTile("🏦 Crédito Directo", "4 reglas del Core Bancario, cupo máximo y tabla de amortización 3–18 cuotas.", FifaTheme.WcBlue), 1, 0);
-            strip.Controls.Add(CrearFeatureTile("📱 Pago QR Instantáneo", "Generación QRCoder, confirmación inmediata y débito automático bancario.", FifaTheme.WcRed), 2, 0);
-            strip.Controls.Add(CrearFeatureTile("🏟 Estadios Reales", "Foto real de los 16 estadios sede, mapa interactivo, divisas y rutas OSRM.", Color.FromArgb(182, 130, 9)), 3, 0);
+            strip.Controls.Add(CrearFeatureTile("✅ Pago en Efectivo", "12 % de descuento, IVA del 15 % y factura al instante.", FifaTheme.WcGreen), 0, 0);
+            strip.Controls.Add(CrearFeatureTile("🏦 Crédito Directo", "Consulta tu cupo y simula de 3 a 18 cuotas.", FifaTheme.WcBlue), 1, 0);
+            strip.Controls.Add(CrearFeatureTile("📱 Pago QR Instantáneo", "Genera o escanea un QR para pagar desde tu cuenta.", FifaTheme.WcRed), 2, 0);
+            strip.Controls.Add(CrearFeatureTile("🏟 Estadios Reales", "Explora los 16 estadios y calcula la ruta en el mapa.", Color.FromArgb(182, 130, 9)), 3, 0);
+
+            // Medir después de distribuir las columnas: el ancho disponible y la escala
+            // de Windows determinan cuántas líneas ocupa cada texto.
+            void AjustarInicio()
+            {
+                int ancho = left.ClientSize.Width - left.Padding.Horizontal;
+                if (ancho < 100) return;
+                var limite = new Size(ancho, 0);
+                hosts.Height = hosts.GetPreferredSize(limite).Height;
+                lblH1.Height = lblH1.GetPreferredSize(limite).Height;
+                lblP.Height = lblP.GetPreferredSize(limite).Height;
+                actions.Height = actions.GetPreferredSize(limite).Height;
+                int contenido = left.Padding.Vertical + hosts.Height + lblH1.Height + lblP.Height
+                    + kpis.Height + actions.Height + left.Margin.Vertical + hero.Padding.Vertical;
+                hero.Height = Math.Max(450, contenido);
+                strip.Height = strip.Padding.Vertical + strip.Controls.Cast<Control>().Max(tile =>
+                {
+                    int disponible = Math.Max(1, tile.ClientSize.Width - tile.Padding.Horizontal - 4);
+                    return tile.Margin.Vertical + tile.Padding.Vertical + tile.Controls.OfType<Label>()
+                        .Sum(label => Math.Max(label.Dock == DockStyle.Top ? label.Height : 0,
+                            label.GetPreferredSize(new Size(disponible, 0)).Height));
+                }) + 8;
+            }
 
             root.Controls.Add(hero);
             root.Controls.Add(strip);
             scroll.Controls.Add(root);
+            scroll.ClientSizeChanged += (_, _) => AjustarInicio();
+            scroll.VisibleChanged += (_, _) => { if (scroll.Visible) AjustarInicio(); };
+            scroll.DpiChangedAfterParent += (_, _) => AjustarInicio();
             return scroll;
         }
 
@@ -420,8 +461,8 @@ namespace ec.edu.monster.view
         {
             var p = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4), Tag = "subpanel" };
             var bar = new Panel { Dock = DockStyle.Top, Height = 3, BackColor = accent, Tag = "fixed" };
-            var l1 = new Label { Text = num, Dock = DockStyle.Top, Height = 36, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = accent, Tag = "fixed" };
-            var l2 = new Label { Text = lbl, Dock = DockStyle.Top, Height = 20, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5f, FontStyle.Bold), Tag = "muted" };
+            var l1 = new Label { Text = num, Dock = DockStyle.Top, Height = 42, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 18, FontStyle.Bold), ForeColor = accent, Tag = "fixed" };
+            var l2 = new Label { Text = lbl, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 7.5f, FontStyle.Bold), Tag = "muted" };
             p.Controls.Add(l2);
             p.Controls.Add(l1);
             p.Controls.Add(bar);
@@ -463,12 +504,15 @@ namespace ec.edu.monster.view
             var panel = new Panel { Tag = "bg" };
             var hero = CrearHeroBanner("CATÁLOGO DE PARTIDOS FIFA 2026", "#WeAre26 • 48 SELECCIONES CON BANDERAS • 16 ESTADIOS REALES");
 
-            var filterBar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(10, 9, 10, 8), Tag = "card" };
+            var filterBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(10, 9, 10, 8), Tag = "card" };
+            _grupo.Items.AddRange(GruposMundial.Opciones);
+            _grupo.SelectedIndex = 0;
+            _grupo.SelectedIndexChanged += (_, _) => { _paginaActual = 0; AplicarFiltroPartidos(); };
             _txtFiltroPartido.PlaceholderText = "Buscar selección, estadio o código (ej. Ecuador, Brasil, Azteca)...";
             var btnFiltrar = CrearBoton("FILTRAR", "primary", 95, 30);
             btnFiltrar.Click += (_, _) => { _paginaActual = 0; AplicarFiltroPartidos(); };
             var btnTodos = CrearBoton("TODOS", "outline", 82, 30);
-            btnTodos.Click += (_, _) => { _txtFiltroPartido.Text = ""; _filtroPais = ""; _paginaActual = 0; AplicarFiltroPartidos(); };
+            btnTodos.Click += (_, _) => { _grupo.SelectedIndex = 0; _txtFiltroPartido.Text = ""; _filtroPais = ""; _paginaActual = 0; AplicarFiltroPartidos(); };
             var btnCan = CrearBoton("CAN", "outline", 65, 30);
             btnCan.Click += (_, _) => { _filtroPais = "CAN"; _paginaActual = 0; AplicarFiltroPartidos(); };
             var btnMex = CrearBoton("MEX", "outline", 65, 30);
@@ -484,7 +528,7 @@ namespace ec.edu.monster.view
             _lblPaginacion.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             _lblPaginacion.Tag = "gold";
 
-            filterBar.Controls.AddRange(new Control[] { _txtFiltroPartido, btnFiltrar, btnTodos, btnCan, btnMex, btnUsa, btnPrev, _lblPaginacion, btnNext });
+            filterBar.Controls.AddRange(new Control[] { _txtFiltroPartido, _grupo, btnFiltrar, btnTodos, btnCan, btnMex, btnUsa, btnPrev, _lblPaginacion, btnNext });
 
             _flowPartidos.Dock = DockStyle.Fill;
             _flowPartidos.AutoScroll = true;
@@ -514,6 +558,7 @@ namespace ec.edu.monster.view
         {
             string q = _txtFiltroPartido.Text.Trim();
             _partidosFiltrados = _partidosCache.Where(p =>
+                (_grupo.SelectedIndex <= 0 || p.Grupo == _grupo.Text) &&
                 (string.IsNullOrEmpty(_filtroPais) || p.PaisCodigo.Equals(_filtroPais, StringComparison.OrdinalIgnoreCase)) &&
                 (string.IsNullOrEmpty(q)
                     || p.EquipoLocal.Contains(q, StringComparison.OrdinalIgnoreCase)
@@ -552,7 +597,7 @@ namespace ec.edu.monster.view
                 var picEst = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.StretchImage, Image = FifaVisualHelper.ObtenerEstadioImage(p.EstadioCodigo) };
                 var lblCode = new Label
                 {
-                    Text = $" {p.Codigo} • {p.PaisCodigo} ",
+                    Text = $" {p.Codigo} • {p.Grupo} ",
                     Location = new Point(8, 8),
                     AutoSize = true,
                     BackColor = Color.FromArgb(200, 7, 13, 25),
@@ -1000,6 +1045,18 @@ namespace ec.edu.monster.view
             };
             var btnEval = CrearBoton("Evaluar 4 Reglas Crédito", "outline", 175, 30);
             btnEval.Click += (_, _) => EvaluarCreditoUI();
+            var btnCamQrCart = CrearBoton("📷 ESCANEAR QR", "outline", 130, 30); btnCamQrCart.AutoSize = true; btnCamQrCart.Padding = new Padding(8, 0, 8, 0);
+            btnCamQrCart.Click += (_, _) =>
+            {
+                using var dlg = new EscanearQrCamaraDialog();
+                if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.CodigoDetectado))
+                {
+                    _codigoQrCarrito = dlg.CodigoDetectado;
+                    _cmbMetodoPago.SelectedItem = "QR";
+                    _lblEvalCredito.ForeColor = FifaTheme.OkText;
+                    _lblEvalCredito.Text = $"✅ QR escaneado con cámara: {_codigoQrCarrito}\nPresione PAGAR AHORA para debitar de su cuenta bancaria.";
+                }
+            };
             var btnGenQrCart = CrearBoton("Generar QR", "outline", 108, 30);
             btnGenQrCart.Click += (_, _) => GenerarQrCarritoUI();
             var btnPagar = CrearBoton("PAGAR AHORA", "primary", 140, 32);
@@ -1033,7 +1090,7 @@ namespace ec.edu.monster.view
                 new Label { Text = "Método:", AutoSize = true, Margin = new Padding(10, 7, 2, 0), Tag = "muted" },
                 _cmbMetodoPago,
                 new Label { Text = "Plazo:", AutoSize = true, Margin = new Padding(6, 7, 2, 0), Tag = "muted" },
-                _numPlazo, btnEval, btnGenQrCart, btnPagar, btnVaciar,
+                _numPlazo, btnEval, btnGenQrCart, btnCamQrCart, btnPagar, btnVaciar,
                 _lblResumenTotales, _cmbDivRapida, btnDivR, _lblDivRapida
             });
 
@@ -1090,15 +1147,43 @@ namespace ec.edu.monster.view
 
         private void GenerarQrCarritoUI()
         {
+            try { _ctrl.SincronizarCarritoDesdeServidor(); RefrescarCarrito(); } catch { }
             decimal tot = CalcularTotalCarrito();
-            if (tot <= 0) { MessageBox.Show("Agregue asientos al carrito primero."); return; }
-            var qr = _ctrl.GenerarCodigoQRPago(_txtCedulaComprador.Text.Trim(), "TicketPremium FIFA 2026", "Compra de boletos", tot, null);
+            if (tot <= 0 || _ctrl.Carrito.Count == 0) { MessageBox.Show("Agregue asientos al carrito primero."); return; }
+            _cmbMetodoPago.SelectedItem = "QR";
+            tot = CalcularTotalCarrito();
+            string conceptoCarrito = "CARRITO|" + string.Join(",", _ctrl.Carrito.Select(x => x.AsientoCodigo));
+            var qr = _ctrl.GenerarCodigoQRPago(_txtCedulaComprador.Text.Trim(), "TicketPremium FIFA 2026", conceptoCarrito, tot, null);
             if (!qr.Exito) { MessageBox.Show(qr.Mensaje); return; }
             _codigoQrCarrito = qr.CodigoQR;
             if (!string.IsNullOrEmpty(qr.ImagenQRBase64))
                 _picQrCarrito.Image = Image.FromStream(new MemoryStream(Convert.FromBase64String(qr.ImagenQRBase64)));
             _lblEvalCredito.ForeColor = FifaTheme.OkText;
-            _lblEvalCredito.Text = $"Código QR listo: {qr.CodigoQR}\nMonto: ${qr.Monto:F2} — Presione PAGAR AHORA para debitar de su cuenta.";
+            _lblEvalCredito.Text = $"Código QR listo: {qr.CodigoQR}\nMonto: ${qr.Monto:F2} — Escanea este QR con tu celular (APK) para facturar automáticamente o presiona PAGAR AHORA.";
+            _qrPollTimer.Start();
+        }
+
+        private void VerificarPagoQrRemoto()
+        {
+            if (string.IsNullOrWhiteSpace(_codigoQrCarrito)) { _qrPollTimer.Stop(); return; }
+            try
+            {
+                var st = _ctrl.ConsultarEstadoQR(_codigoQrCarrito);
+                if (st.Exito && st.Estado == "COMPLETADO")
+                {
+                    _qrPollTimer.Stop();
+                    string fac = st.FacturaNumero;
+                    _ctrl.Carrito.Clear();
+                    _codigoQrCarrito = "";
+                    RefrescarCarrito();
+                    CargarPartidos();
+                    CargarComprasYCreditos();
+                    _lblEvalCredito.ForeColor = FifaTheme.OkText;
+                    _lblEvalCredito.Text = $"✅ ¡PAGO QR CONFIRMADO! Factura #{fac} emitida y pagada.";
+                    MessageBox.Show($"¡Pago QR confirmado desde cámara!\nFactura #{fac} generada correctamente.", "Pago QR Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch { }
         }
 
         private void PagarCarritoUI()
@@ -1262,7 +1347,12 @@ namespace ec.edu.monster.view
             right.Controls.Add(_lblInfoEstadioMapa);
             right.Controls.Add(_picEstadioMapa);
 
-            split.Controls.Add(_dgvEstadiosMapa, 0, 0);
+            var mapaPanel = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2 };
+            mapaPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 65));
+            mapaPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+            mapaPanel.Controls.Add(_webMapa, 0, 0);
+            mapaPanel.Controls.Add(_dgvEstadiosMapa, 0, 1);
+            split.Controls.Add(mapaPanel, 0, 0);
             split.Controls.Add(right, 1, 0);
 
             panel.Controls.Add(split);
@@ -1271,9 +1361,91 @@ namespace ec.edu.monster.view
             return panel;
         }
 
+        private async Task InicializarMapaWebViewAsync()
+        {
+            if (_webMapaInicializado) return;
+            try
+            {
+                await _webMapa.EnsureCoreWebView2Async();
+                _webMapaInicializado = true;
+                RenderizarMapaLeafletEnWebView();
+            }
+            catch (Exception ex)
+            {
+                _lblRutaOsrm.Text = "WebView2 no disponible: " + ex.Message;
+            }
+        }
+
+        private void RenderizarMapaLeafletEnWebView()
+        {
+            if (!_webMapaInicializado) return;
+            string jsonEst = JsonSerializer.Serialize(_estadiosMapaCache);
+            string html = $@"<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='utf-8'/>
+<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
+<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
+<style>html,body,#map{{margin:0;padding:0;width:100%;height:100%;background:#070d19;font-family:'Segoe UI',sans-serif;}}</style>
+</head>
+<body>
+<div id='map'></div>
+<script>
+const estadios = {jsonEst};
+let origen = {{ lat: 40.7580, lon: -73.9855, nom: 'Times Square NYC' }};
+const map = L.map('map').setView([36.5, -95.0], 4);
+L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{ attribution: '© OpenStreetMap' }}).addTo(map);
+let mOrig = L.marker([origen.lat, origen.lon]).addTo(map).bindPopup('Origen: ' + origen.nom);
+let rutaLayers = [];
+estadios.forEach(e => {{
+    const m = L.circleMarker([e.Latitud, e.Longitud], {{ radius: 8, color: '#d9b24c', fillColor: '#22c55e', fillOpacity: 0.92 }}).addTo(map);
+    m.bindPopup(`<b>${{e.Nombre}}</b><br/>${{e.Ciudad}} (${{e.PaisNombre}})<br/>Capacidad: ${{e.CapacidadTotal.toLocaleString()}}<br/><small>${{e.ProximoPartido}}</small>`);
+}});
+map.on('click', ev => setOrigen(ev.latlng.lat, ev.latlng.lng, 'Punto en mapa'));
+window.setOrigen = function(lat, lon, nom) {{
+    origen = {{ lat, lon, nom }};
+    mOrig.setLatLng([lat, lon]).setPopupContent('Origen: ' + nom).openPopup();
+}};
+window.enfocarEstadio = function(cod) {{
+    const e = estadios.find(x => x.Codigo === cod);
+    if (e) map.setView([e.Latitud, e.Longitud], 7);
+}};
+window.dibujarRuta = async function(latDest, lonDest) {{
+    rutaLayers.forEach(l => map.removeLayer(l));
+    rutaLayers = [];
+    const urls = [
+        `https://router.project-osrm.org/route/v1/driving/${{origen.lon}},${{origen.lat}};${{lonDest}},${{latDest}}?alternatives=true&overview=full&geometries=geojson`,
+        `https://routing.openstreetmap.de/routed-car/route/v1/driving/${{origen.lon}},${{origen.lat}};${{lonDest}},${{latDest}}?alternatives=true&overview=full&geometries=geojson`
+    ];
+    for (const u of urls) {{
+        try {{
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const d = await r.json();
+            if (d.routes && d.routes.length > 0) {{
+                d.routes.forEach((rt, idx) => {{
+                    const col = idx === 0 ? '#22c55e' : '#38bdf8';
+                    rutaLayers.push(L.geoJSON(rt.geometry, {{ style: {{ color: col, weight: idx === 0 ? 5 : 3, opacity: 0.9 }} }}).addTo(map));
+                }});
+                map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [latDest, lonDest]]), {{ padding: [30, 30] }});
+                return;
+            }}
+        }} catch {{ }}
+    }}
+    rutaLayers.push(L.polyline([[origen.lat, origen.lon], [latDest, lonDest]], {{ color: '#d9b24c', dashArray: '6' }}).addTo(map));
+    map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [latDest, lonDest]]), {{ padding: [30, 30] }});
+}};
+</script>
+</body>
+</html>";
+            _webMapa.NavigateToString(html);
+        }
+
         private void FijarOrigenMapa(double lat, double lon, string nom)
         {
             _origenMapa = (lat, lon, nom);
+            if (_webMapaInicializado)
+                _ = _webMapa.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "if(window.setOrigen)setOrigen({0},{1},'{2}');", lat, lon, nom.Replace("'", "")));
             _lblOrigenMapa.Text = $"Origen: {nom} ({lat:F4}, {lon:F4})";
         }
 
@@ -1291,6 +1463,7 @@ namespace ec.edu.monster.view
         private void ActualizarPreviewEstadioMapa()
         {
             if (_dgvEstadiosMapa.CurrentRow?.DataBoundItem is not EstadioMapaDto e) return;
+            if (_webMapaInicializado) _ = _webMapa.ExecuteScriptAsync($"window.enfocarEstadio?.({System.Text.Json.JsonSerializer.Serialize(e.Codigo)})");
             _picEstadioMapa.Image = FifaVisualHelper.ObtenerEstadioImage(e.Codigo);
             _lblInfoEstadioMapa.Text = $"{e.Nombre} — {e.Ciudad} ({e.PaisNombre})\nCapacidad: {e.CapacidadTotal:N0} | Próximo: {e.ProximoPartido}";
         }
@@ -1309,6 +1482,8 @@ namespace ec.edu.monster.view
         private async Task CalcularOsrmAsync()
         {
             if (_dgvEstadiosMapa.CurrentRow?.DataBoundItem is not EstadioMapaDto e) { MessageBox.Show("Seleccione un estadio."); return; }
+            if (_webMapaInicializado)
+                _ = _webMapa.ExecuteScriptAsync(string.Format(CultureInfo.InvariantCulture, "if(window.dibujarRuta)dibujarRuta({0},{1});", e.Latitud, e.Longitud));
             _lblRutaOsrm.Text = "Consultando OSRM...";
             _lstPasosOsrm.Items.Clear();
 
@@ -1395,9 +1570,12 @@ namespace ec.edu.monster.view
             _lblSaldoQr.Tag = "ok";
             topSaldo.Controls.Add(_lblSaldoQr);
 
-            var barQr = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 172, Padding = new Padding(10), Tag = "card" };
+            var barQr = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 205, AutoScroll = true, Padding = new Padding(10), Tag = "card" };
             var btnGenQr = CrearBoton("GENERAR QR", "primary", 120, 32);
             var btnGuardarPng = CrearBoton("Guardar PNG", "outline", 110, 32);
+            var btnCamQr = CrearBoton("📷 ESCANEAR CON CÁMARA", "primary", 190, 32); btnCamQr.AutoSize = true; btnCamQr.Padding = new Padding(8, 0, 8, 0);
+            var btnLeerImg = CrearBoton("🖼 LEER IMAGEN QR", "outline", 145, 32); btnLeerImg.AutoSize = true; btnLeerImg.Padding = new Padding(8, 0, 8, 0);
+            var chkAutoConfirm = new CheckBox { Text = "Confirmar pago al escanear", AutoSize = true, Tag = "muted", Checked = false, Margin = new Padding(8, 7, 8, 0) };
             var btnPagarQr = CrearBoton("CONFIRMAR PAGO QR", "green", 160, 32);
 
             btnGenQr.Click += (_, _) =>
@@ -1420,7 +1598,30 @@ namespace ec.edu.monster.view
                     MessageBox.Show("QR guardado en: " + sfd.FileName);
                 }
             };
-            btnPagarQr.Click += (_, _) =>
+            btnCamQr.Click += (_, _) =>
+            {
+                using var dlg = new EscanearQrCamaraDialog();
+                if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.CodigoDetectado))
+                {
+                    _txtQrToken.Text = dlg.CodigoDetectado;
+                    _lblComprobanteQr.ForeColor = FifaTheme.OkText;
+                    _lblComprobanteQr.Text = "✅ QR escaneado con cámara: " + dlg.CodigoDetectado;
+                    if (chkAutoConfirm.Checked) EjecutarConfirmacionQr();
+                }
+            };
+            btnLeerImg.Click += (_, _) =>
+            {
+                using var ofd = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.bmp", Title = "Seleccionar imagen QR" };
+                if (ofd.ShowDialog(this) != DialogResult.OK) return;
+                string? code = EscanearQrCamaraDialog.DecodificarDesdeArchivo(ofd.FileName);
+                if (string.IsNullOrWhiteSpace(code)) { MessageBox.Show("No se detectó un código QR válido en la imagen."); return; }
+                _txtQrToken.Text = code;
+                _lblComprobanteQr.ForeColor = FifaTheme.OkText;
+                _lblComprobanteQr.Text = "✅ QR leído desde imagen: " + code;
+                if (chkAutoConfirm.Checked) EjecutarConfirmacionQr();
+            };
+            btnPagarQr.Click += (_, _) => EjecutarConfirmacionQr();
+            void EjecutarConfirmacionQr()
             {
                 var r = _ctrl.ConfirmarPagoQRIndependiente(_txtQrToken.Text.Trim(), _ctrl.SesionActual!.Cedula);
                 _lblComprobanteQr.ForeColor = r.Exito ? FifaTheme.OkText : FifaTheme.ErrText;
@@ -1436,7 +1637,7 @@ namespace ec.edu.monster.view
                 new Label { Text = "Comercio:", AutoSize = true, Margin = new Padding(4, 7, 2, 0), Tag = "muted" }, _txtQrComercio,
                 new Label { Text = "Concepto:", AutoSize = true, Margin = new Padding(6, 7, 2, 0), Tag = "muted" }, _txtQrConcepto,
                 new Label { Text = "Monto:", AutoSize = true, Margin = new Padding(6, 7, 2, 0), Tag = "muted" }, _txtQrMonto,
-                btnGenQr, btnGuardarPng,
+                btnGenQr, btnGuardarPng, btnCamQr, btnLeerImg, chkAutoConfirm,
                 new Label { Text = "Token QR:", AutoSize = true, Margin = new Padding(8, 7, 2, 0), Tag = "muted" }, _txtQrToken,
                 btnPagarQr, _picQrMashup, _lblComprobanteQr
             });
@@ -1574,6 +1775,7 @@ namespace ec.edu.monster.view
             _lblClienteComprador.Text = $"Cliente: {_ctrl.SesionActual!.NombreCompleto} ({_ctrl.SesionActual!.Cedula})";
             _txtOcupanteNom.Text = _ctrl.SesionActual!.NombreCompleto;
             _txtOcupanteCed.Text = _ctrl.SesionActual!.Cedula;
+            try { _ctrl.SincronizarCarritoDesdeServidor(); } catch { }
             CargarPartidos();
             RefrescarCarrito();
         }

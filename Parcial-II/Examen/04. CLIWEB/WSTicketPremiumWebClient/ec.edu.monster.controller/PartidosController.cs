@@ -34,10 +34,13 @@ namespace ec.edu.monster.controller
             return lista;
         }
 
-        public IActionResult Index(string? q, string? pais)
+        public IActionResult Index(string? q, string? pais, string? grupo)
         {
             if (RequiereLogin() is IActionResult redir) return redir;
             var partidos = ObtenerPartidosCacheados();
+            if (!string.IsNullOrWhiteSpace(grupo) && grupo != GruposMundial.Todos)
+                partidos = partidos.Where(p => p.Grupo.Equals(grupo, StringComparison.OrdinalIgnoreCase)).ToList();
+            ViewBag.Grupo = grupo;
             if (!string.IsNullOrWhiteSpace(pais))
                 partidos = partidos.Where(p => p.PaisCodigo.Equals(pais, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!string.IsNullOrWhiteSpace(q))

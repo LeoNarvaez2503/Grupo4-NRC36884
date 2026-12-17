@@ -21,6 +21,17 @@
     <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904;XC0103</NoWarn>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <TrimmerRootAssembly Include="WSTicketPremiumMobileClient" />
+  </ItemGroup>
+
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B1221" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B1221" BaseSize="128,128" />
@@ -31,6 +42,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-
+    <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../04. CONFIG/GruposMundial.cs" Link="ec.edu.monster.model/GruposMundial.cs" />
   </ItemGroup>
 </Project>

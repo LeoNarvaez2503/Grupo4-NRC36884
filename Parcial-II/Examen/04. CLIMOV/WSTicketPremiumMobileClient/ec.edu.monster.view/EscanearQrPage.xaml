@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+             x:Class="ec.edu.monster.view.EscanearQrPage"
+             Title="Escanear Código QR"
+             BackgroundColor="#070D19">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" BackgroundColor="#0D182D" Stroke="#22365C" Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="📷 ESCÁNER DE PAGO QR" FontSize="15" FontAttributes="Bold" TextColor="#D9B24C" HorizontalTextAlignment="Center" />
+                <Label x:Name="LblEstadoCam" Text="Enfoca el código QR dentro del recuadro dorado" FontSize="12" TextColor="#CBD5E1" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <zxing:CameraBarcodeReaderView x:Name="BarcodeView"
+                                           IsDetecting="False"
+                                           BarcodesDetected="OnBarcodesDetected"
+                                           HorizontalOptions="Fill"
+                                           VerticalOptions="Fill" />
+            <!-- Marco guía dorado -->
+            <Border WidthRequest="240" HeightRequest="240"
+                    HorizontalOptions="Center" VerticalOptions="Center"
+                    BackgroundColor="Transparent"
+                    Stroke="#F0CC6B" StrokeThickness="3"
+                    StrokeShape="RoundRectangle 14"
+                    InputTransparent="True" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8" Padding="12" BackgroundColor="#0D182D">
+            <Button Grid.Column="0" Text="🔦 Linterna" Clicked="OnTorchClicked" BackgroundColor="#12213D" TextColor="#F0CC6B" BorderColor="#22365C" BorderWidth="1" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+            <Button Grid.Column="1" Text="🔄 Cámara" Clicked="OnSwitchCameraClicked" BackgroundColor="#12213D" TextColor="#F0CC6B" BorderColor="#22365C" BorderWidth="1" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+            <Button Grid.Column="2" Text="Cancelar" Clicked="OnCancelarClicked" BackgroundColor="#DC2626" TextColor="White" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+        </Grid>
+    </Grid>
+</ContentPage>

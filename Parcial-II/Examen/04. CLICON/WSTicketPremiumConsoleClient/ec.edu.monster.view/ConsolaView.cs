@@ -9,9 +9,9 @@ namespace ec.edu.monster.view
 
         public void Ejecutar()
         {
-            Console.Title = "TicketPremium FIFA 2026 - Cliente Consola RESTful .NET (GR04)";
+            Console.Title = "TicketPremium FIFA 2027 - Cliente Consola RESTful .NET (GR04)";
             Console.WriteLine("=================================================================");
-            Console.WriteLine("  TICKET PREMIUM FIFA 2026 — CLIENTE CONSOLA RESTful .NET (GR04)");
+            Console.WriteLine("  TICKET PREMIUM FIFA 2027 — CLIENTE CONSOLA RESTful .NET (GR04)");
             Console.WriteLine($"  Endpoint: {_ctrl.EndpointActual}");
             Console.WriteLine("=================================================================");
 
@@ -77,7 +77,7 @@ namespace ec.edu.monster.view
         {
             var ses = _ctrl.SesionActual!;
             Console.WriteLine($"\n================ MENÚ PRINCIPAL ({ses.NombreCompleto} [{ses.Rol}]) ================");
-            Console.WriteLine("1. Partidos FIFA 2026 Disponibles");
+            Console.WriteLine("1. Partidos FIFA 2027 Disponibles");
             Console.WriteLine("2. Localidades, Asientos e Inspección de Ocupante");
             Console.WriteLine($"3. Carrito ({_ctrl.Carrito.Count} items) y Facturación (Efectivo / Crédito Directo / QR)");
             Console.WriteLine("4. Mis Compras, Créditos y Cuenta Bancaria");
@@ -112,78 +112,135 @@ namespace ec.edu.monster.view
         {
             var partidos = _ctrl.ListarPartidosDisponibles();
             Console.WriteLine($"\n--- PARTIDOS DISPONIBLES ({partidos.Count}) ---");
-            Console.Write("Filtro país/equipo (Enter para primeros 20): ");
+            Console.Write("Filtro país, equipo, grupo (ej. Grupo E) o Eliminatorias (Enter para primeros 20): ");
             string f = Console.ReadLine()?.Trim() ?? "";
             var filtrados = string.IsNullOrEmpty(f)
                 ? partidos.Take(20).ToList()
-                : partidos.Where(p => p.EquipoLocal.Contains(f, StringComparison.OrdinalIgnoreCase)
+                : partidos.Where(p => p.Grupo.Equals(f, StringComparison.OrdinalIgnoreCase)
+                                   || p.EquipoLocal.Contains(f, StringComparison.OrdinalIgnoreCase)
                                    || p.EquipoVisitante.Contains(f, StringComparison.OrdinalIgnoreCase)
                                    || p.PaisNombre.Contains(f, StringComparison.OrdinalIgnoreCase)
                                    || p.Codigo.Contains(f, StringComparison.OrdinalIgnoreCase)).ToList();
 
             foreach (var p in filtrados)
-                Console.WriteLine($"{p.Codigo,-8} | {p.EquipoLocal,-16} vs {p.EquipoVisitante,-18} | {p.FechaHora,-16} | {p.EstadioNombre} ({p.PaisCodigo}) | Disp: {p.TotalDisponibles}");
+                Console.WriteLine($"{p.Codigo,-8} | {p.Grupo,-13} | {p.EquipoLocal,-16} vs {p.EquipoVisitante,-18} | {p.FechaHora,-16} | {p.EstadioNombre} ({p.PaisCodigo}) | Disp: {p.TotalDisponibles}");
         }
 
         private void VerLocalidadesYAsientos()
         {
-            Console.Write("Código de partido (ej. PAR-001): ");
-            string codPar = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "PAR-001";
-            var locs = _ctrl.ListarLocalidadesPartido(codPar);
-            Console.WriteLine($"\n--- LOCALIDADES DISPONIBLES {codPar} ---");
-            foreach (var l in locs)
-                Console.WriteLine($"{l.Codigo,-14} | {l.Descripcion,-24} | Disp: {l.Disponibilidad,4} | Precio: ${l.PrecioBase:F2}");
+            Console.Write("Partido (ej. 1 o PAR-001, Enter para volver): ");
+            string codigo = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "";
+            if (codigo.Length == 0) return;
+            if (int.TryParse(codigo, out int numero) && numero > 0)
+                codigo = $"PAR-{numero:D3}";
 
-            var asientos = _ctrl.ListarAsientosPartido(codPar);
-            Console.WriteLine($"\nTotal asientos: {asientos.Count} (Libres: {asientos.Count(a => a.Estado == "LIBRE")}, Comprados: {asientos.Count(a => a.Estado == "COMPRADO")})");
-            foreach (var grupo in asientos.GroupBy(a => a.DescripcionLocalidad))
+            var asientos = _ctrl.ListarAsientosPartido(codigo);
+            if (asientos.Count == 0)
             {
-                Console.WriteLine($"\n[{grupo.Key}] (${grupo.First().Precio:F2}):");
-                foreach (var a in grupo.Take(14))
-                {
-                    string mark = a.Estado == "LIBRE" ? "L" : a.Estado == "RESERVADO" ? "R" : "X";
-                    Console.Write($"{a.Codigo.Split('-')[^1]}({mark}) ");
-                }
-                Console.WriteLine();
+                Console.WriteLine("No se encontraron asientos. Revisa el partido seleccionado.");
+                return;
             }
+            SeleccionarAsientos(codigo, asientos);
+        }
 
-            Console.WriteLine("\nOpciones: [A] Agregar asiento al carrito | [I] Inspeccionar ocupante/factura | [Enter] Volver");
-            string sub = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "";
-            if (sub == "A")
+        private void SeleccionarAsientos(string codPar, List<AsientoMapaDto> asientos)
+        {
+            var localidades = asientos.GroupBy(a => a.LocalidadCodigo)
+                .OrderBy(g => g.Key)
+                .Select(g => g.OrderBy(a => a.Fila).ThenBy(a => a.Numero).ToList())
+                .ToList();
+            bool EnCarrito(AsientoMapaDto a) => _ctrl.Carrito.Any(i => i.AsientoCodigo == a.Codigo);
+
+            while (true)
             {
-                Console.Write("Código completo de asiento (ej. AS-L-PAR-001-1-A1): ");
-                string codAs = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "";
-                var seat = asientos.FirstOrDefault(x => x.Codigo.Equals(codAs, StringComparison.OrdinalIgnoreCase));
-                if (seat == null || seat.Estado != "LIBRE")
+                Console.WriteLine($"\n--- LOCALIDADES {codPar} ---");
+                for (int i = 0; i < localidades.Count; i++)
                 {
-                    Console.WriteLine("[ERROR] Asiento no encontrado o no disponible.");
-                    return;
+                    var zona = localidades[i];
+                    int libres = zona.Count(a => a.Estado == "LIBRE" && !EnCarrito(a));
+                    Console.WriteLine($"{i + 1}. {zona[0].DescripcionLocalidad,-25} | Libres: {libres,3} | ${zona[0].Precio:F2}");
                 }
-                Console.Write("Nombre del ocupante (Enter = titular sesión): ");
-                string nomOc = Console.ReadLine()?.Trim() ?? "";
-                Console.Write("Cédula del ocupante (Enter = titular sesión): ");
-                string cedOc = Console.ReadLine()?.Trim() ?? "";
-                var ses = _ctrl.SesionActual!;
-                _ctrl.Carrito.Add(new ItemCompraDto
+                Console.Write("Número de localidad (Enter para volver al menú): ");
+                string opcion = Console.ReadLine()?.Trim() ?? "";
+                if (opcion.Length == 0) return;
+                if (!int.TryParse(opcion, out int indice) || indice < 1 || indice > localidades.Count)
                 {
-                    PartidoCodigo = codPar,
-                    LocalidadCodigo = seat.LocalidadCodigo,
-                    AsientoCodigo = seat.Codigo,
-                    PrecioUnitario = seat.Precio,
-                    NombreOcupante = string.IsNullOrEmpty(nomOc) ? ses.NombreCompleto : nomOc,
-                    CedulaOcupante = string.IsNullOrEmpty(cedOc) ? ses.Cedula : cedOc
-                });
-                Console.WriteLine($"[OK] Agregado {seat.Codigo} al carrito (${seat.Precio:F2}).");
+                    Console.WriteLine("Localidad inválida. Elige un número de la lista.");
+                    continue;
+                }
+
+                var seleccion = localidades[indice - 1];
+                while (true)
+                {
+                    Console.WriteLine($"\n{seleccion[0].DescripcionLocalidad} | L libre · R reservado · X ocupado · C en carrito");
+                    foreach (var fila in seleccion.GroupBy(a => a.Fila))
+                    {
+                        foreach (var a in fila)
+                        {
+                            string estado = EnCarrito(a) ? "C" : a.Estado switch
+                            {
+                                "LIBRE" => "L", "RESERVADO" => "R", _ => "X"
+                            };
+                            Console.Write($"{a.Fila}{a.Numero}({estado}) ");
+                        }
+                        Console.WriteLine();
+                    }
+
+                    Console.Write("Asiento (ej. A1), I A1 para inspeccionar, Enter para cambiar de localidad: ");
+                    string entrada = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "";
+                    if (entrada.Length == 0) break;
+                    bool inspeccionar = entrada.StartsWith("I ", StringComparison.Ordinal);
+                    string etiqueta = inspeccionar ? entrada[2..].Trim() : entrada;
+                    var seat = seleccion.FirstOrDefault(a =>
+                        etiqueta.Equals($"{a.Fila}{a.Numero}", StringComparison.OrdinalIgnoreCase)
+                        || etiqueta.Equals(a.Codigo, StringComparison.OrdinalIgnoreCase));
+                    if (seat == null)
+                    {
+                        Console.WriteLine("Ese asiento no existe en esta localidad.");
+                        continue;
+                    }
+                    if (inspeccionar)
+                    {
+                        InspeccionarAsiento(seat.Codigo);
+                        continue;
+                    }
+                    if (EnCarrito(seat) || seat.Estado != "LIBRE")
+                    {
+                        Console.WriteLine(EnCarrito(seat) ? "Ya está en el carrito." : "El asiento no está libre.");
+                        continue;
+                    }
+                    AgregarAsiento(codPar, seat);
+                    Console.Write("¿Agregar otro asiento en esta localidad? (S/N, Enter para ir al menú): ");
+                    if (!string.Equals(Console.ReadLine()?.Trim(), "S", StringComparison.OrdinalIgnoreCase)) return;
+                }
             }
-            else if (sub == "I")
+        }
+
+        private void AgregarAsiento(string codPar, AsientoMapaDto seat)
+        {
+            Console.Write("Nombre del ocupante (Enter = titular sesión): ");
+            string nomOc = Console.ReadLine()?.Trim() ?? "";
+            Console.Write("Cédula del ocupante (Enter = titular sesión): ");
+            string cedOc = Console.ReadLine()?.Trim() ?? "";
+            var ses = _ctrl.SesionActual!;
+            _ctrl.Carrito.Add(new ItemCompraDto
             {
-                Console.Write("Código completo de asiento: ");
-                string codAs = Console.ReadLine()?.Trim().ToUpperInvariant() ?? "";
-                var det = _ctrl.ObtenerDetalleOcupanteAsiento(codAs);
-                Console.WriteLine(det.Encontrado
-                    ? $"Estado: {det.Estado} | Factura: {det.FacturaNumero} | Comprador: {det.ClienteComprador} | Ocupante: {det.NombreOcupante} ({det.CedulaOcupante}) | {det.Mensaje}"
-                    : det.Mensaje);
-            }
+                PartidoCodigo = codPar,
+                LocalidadCodigo = seat.LocalidadCodigo,
+                AsientoCodigo = seat.Codigo,
+                PrecioUnitario = seat.Precio,
+                NombreOcupante = string.IsNullOrEmpty(nomOc) ? ses.NombreCompleto : nomOc,
+                CedulaOcupante = string.IsNullOrEmpty(cedOc) ? ses.Cedula : cedOc
+            });
+            Console.WriteLine($"[OK] {seat.DescripcionLocalidad} · {seat.Fila}{seat.Numero} en el carrito (${seat.Precio:F2}).");
+        }
+
+        private void InspeccionarAsiento(string codAs)
+        {
+            var det = _ctrl.ObtenerDetalleOcupanteAsiento(codAs);
+            Console.WriteLine(det.Encontrado
+                ? $"Estado: {det.Estado} | Factura: {det.FacturaNumero} | Comprador: {det.ClienteComprador} | Ocupante: {det.NombreOcupante} ({det.CedulaOcupante}) | {det.Mensaje}"
+                : det.Mensaje);
         }
 
         private void VerCarritoYFacturar()
@@ -280,7 +337,7 @@ namespace ec.edu.monster.view
         {
             Console.WriteLine("\n--- MASHUPS ---");
             Console.WriteLine("1. Conversión de Divisas (Frankfurter API v2)");
-            Console.WriteLine("2. Mapa de 16 Estadios FIFA 2026 (Coordenadas GPS)");
+            Console.WriteLine("2. Mapa de 16 Estadios FIFA 2027 (Coordenadas GPS)");
             Console.WriteLine("3. Pagos QR (Generar / Pagar / Historial)");
             Console.Write("Opción: ");
             string op = Console.ReadLine()?.Trim() ?? "";
@@ -306,7 +363,7 @@ namespace ec.edu.monster.view
                 if (sq == "1")
                 {
                     Console.Write("Monto USD: "); decimal.TryParse(Console.ReadLine(), out decimal m);
-                    var qr = _ctrl.GenerarCodigoQRPago(_ctrl.SesionActual!.Cedula, "TicketPremium FIFA 2026", "Recarga / Boleto QR", m <= 0 ? 50 : m, null);
+                    var qr = _ctrl.GenerarCodigoQRPago(_ctrl.SesionActual!.Cedula, "TicketPremium FIFA 2027", "Recarga / Boleto QR", m <= 0 ? 50 : m, null);
                     Console.WriteLine($"QR Generado: {qr.CodigoQR} | Monto: ${qr.Monto:F2} | Estado: {qr.Estado}");
                 }
                 else if (sq == "2")

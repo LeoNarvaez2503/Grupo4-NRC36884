@@ -32,6 +32,22 @@ namespace ec.edu.monster.controller
         public Task<DetalleOcupanteAsientoDto> InspeccionarAsientoAsync(string cod) => Task.Run(() => _modelo.ObtenerDetalleOcupanteAsiento(cod));
         public Task<RespuestaOperacionDto> ReservarAsientosAsync(string par, string[] asis, string ced) => Task.Run(() => _modelo.ReservarAsientos(par, asis, ced));
         public Task<RespuestaOperacionDto> LiberarAsientosAsync(string[] asis) => Task.Run(() => _modelo.LiberarAsientos(asis));
+        public Task SincronizarCarritoAsync() => Task.Run(() =>
+        {
+            if (SesionActual == null || string.IsNullOrWhiteSpace(SesionActual.Cedula)) return;
+            var remotos = _modelo.ObtenerCarritoCliente(SesionActual.Cedula);
+            var mapLocal = Carrito.ToDictionary(x => x.AsientoCodigo, StringComparer.OrdinalIgnoreCase);
+            Carrito.Clear();
+            foreach (var r in remotos)
+            {
+                if (mapLocal.TryGetValue(r.AsientoCodigo, out var loc))
+                {
+                    if (!string.IsNullOrWhiteSpace(loc.NombreOcupante)) r.NombreOcupante = loc.NombreOcupante;
+                    if (!string.IsNullOrWhiteSpace(loc.CedulaOcupante)) r.CedulaOcupante = loc.CedulaOcupante;
+                }
+                Carrito.Add(r);
+            }
+        });
         public Task<EvaluacionCreditoDto> EvaluarCreditoAsync(string ced) => Task.Run(() => _modelo.EvaluarCreditoDirecto(ced));
         public Task<List<CuotaAmortizacionDto>> SimularAmortizacionAsync(decimal m, int p) => Task.Run(() => _modelo.SimularTablaAmortizacion(m, p));
         public Task<FacturaResultadoDto> ProcesarCompraAsync(string ced, string met, int plazo, string qr = "") =>
@@ -53,6 +69,7 @@ namespace ec.edu.monster.controller
         public Task<PagoQRDto> GenerarQRAsync(string ced, string comercio, string concepto, decimal m) =>
             Task.Run(() => _modelo.GenerarCodigoQRPago(ced, comercio, concepto, m, null));
         public Task<PagoQRDto> ConfirmarQRAsync(string qr, string ced) => Task.Run(() => _modelo.ConfirmarPagoQRIndependiente(qr, ced));
+        public Task<PagoQRDto> ConsultarEstadoQRAsync(string qr) => Task.Run(() => _modelo.ConsultarEstadoQR(qr));
         public Task<List<PagoQRDto>> ListarHistorialQRAsync(string? ced) => Task.Run(() => _modelo.ListarHistorialPagosQR(ced));
 
         // Admin CRUD & Reporte Ventas

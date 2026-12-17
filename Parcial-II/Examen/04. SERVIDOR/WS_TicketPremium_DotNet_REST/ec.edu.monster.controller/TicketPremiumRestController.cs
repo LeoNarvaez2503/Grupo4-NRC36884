@@ -38,6 +38,9 @@ namespace ec.edu.monster.controller
         [HttpPost("asientos/liberar")]
         public IActionResult LiberarAsientos([FromBody] string[] codigosAsiento) => Ok(_modelo.LiberarAsientos(codigosAsiento));
 
+        [HttpGet("carrito/{cedula}")]
+        public IActionResult ObtenerCarritoCliente(string cedula) => Ok(_modelo.ObtenerCarritoCliente(cedula));
+
         // Credito, Compras y Reportes
         [HttpGet("credito/evaluar/{cedula}")]
         public IActionResult EvaluarCreditoDirecto(string cedula) => Ok(_modelo.EvaluarCreditoDirecto(cedula));
@@ -123,6 +126,9 @@ namespace ec.edu.monster.controller
         [HttpPost("mashups/qr/confirmar")]
         public IActionResult ConfirmarPagoQRIndependiente([FromBody] ConfirmarQRRestRequest req) =>
             Ok(_modelo.ConfirmarPagoQRIndependiente(req.CodigoQR, req.ClienteCedula));
+
+        [HttpGet("mashups/qr/estado/{codigoQR}")]
+        public IActionResult ConsultarEstadoQR(string codigoQR) => Ok(_modelo.ConsultarEstadoQR(codigoQR));
 
         [HttpGet("mashups/qr/historial")]
         public IActionResult ListarHistorialPagosQR([FromQuery] string? cedula = null) => Ok(_modelo.ListarHistorialPagosQR(cedula));

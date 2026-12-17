@@ -33,6 +33,22 @@ namespace ec.edu.monster.controller
         public DetalleOcupanteAsientoDto ObtenerDetalleOcupanteAsiento(string cod) => _modelo.ObtenerDetalleOcupanteAsiento(cod);
         public RespuestaOperacionDto ReservarAsientos(string par, string[] asis, string ced) => _modelo.ReservarAsientos(par, asis, ced);
         public RespuestaOperacionDto LiberarAsientos(string[] asis) => _modelo.LiberarAsientos(asis);
+        public void SincronizarCarritoDesdeServidor()
+        {
+            if (SesionActual == null || string.IsNullOrWhiteSpace(SesionActual.Cedula)) return;
+            var remotos = _modelo.ObtenerCarritoCliente(SesionActual.Cedula);
+            var localesPorAsiento = Carrito.ToDictionary(x => x.AsientoCodigo, StringComparer.OrdinalIgnoreCase);
+            Carrito.Clear();
+            foreach (var r in remotos)
+            {
+                if (localesPorAsiento.TryGetValue(r.AsientoCodigo, out var loc))
+                {
+                    if (!string.IsNullOrWhiteSpace(loc.NombreOcupante)) r.NombreOcupante = loc.NombreOcupante;
+                    if (!string.IsNullOrWhiteSpace(loc.CedulaOcupante)) r.CedulaOcupante = loc.CedulaOcupante;
+                }
+                Carrito.Add(r);
+            }
+        }
         public EvaluacionCreditoDto EvaluarCreditoDirecto(string ced) => _modelo.EvaluarCreditoDirecto(ced);
         public List<CuotaAmortizacionDto> SimularTablaAmortizacion(decimal m, int p) => _modelo.SimularTablaAmortizacion(m, p);
         public FacturaResultadoDto ProcesarCompra(string cedula, string metodo, int plazo, string qr = "") =>
@@ -68,6 +84,7 @@ namespace ec.edu.monster.controller
         public List<EstadioMapaDto> ListarEstadiosMapa() => _modelo.ListarEstadiosMapa();
         public PagoQRDto GenerarCodigoQRPago(string ced, string com, string conc, decimal m, string? fac) => _modelo.GenerarCodigoQRPago(ced, com, conc, m, fac);
         public PagoQRDto ConfirmarPagoQRIndependiente(string qr, string ced) => _modelo.ConfirmarPagoQRIndependiente(qr, ced);
+        public PagoQRDto ConsultarEstadoQR(string qr) => _modelo.ConsultarEstadoQR(qr);
         public List<PagoQRDto> ListarHistorialPagosQR(string? ced) => _modelo.ListarHistorialPagosQR(ced);
     }
 }

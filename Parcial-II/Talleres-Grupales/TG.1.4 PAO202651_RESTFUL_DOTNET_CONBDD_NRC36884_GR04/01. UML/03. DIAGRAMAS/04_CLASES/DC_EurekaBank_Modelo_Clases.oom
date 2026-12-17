@@ -980,7 +980,7 @@ IndxFKName=%REFR%_FK
 IndxThreshold=
 ColnFKName=%.3:PARENT%_%COLUMN%
 ColnFKNameUse=No</a:ModelOptionsText>
-<a:RepositoryFilename>c:\Users\MeatPuppets\Desktop\Grupo4-NRC36884\Parcial-II\Talleres-Grupales\TG.1.4 PAO202651_RESTFUL_DOTNET_CONBDD_NRC36884_GR04\01. UML\03. DIAGRAMAS\04_CLASES\DC_EurekaBank_Modelo_Clases.oom</a:RepositoryFilename>
+<a:RepositoryFilename>%[PRJ_ROOT_DIR]%\DC_EurekaBank_Modelo_Clases.oom</a:RepositoryFilename>
 <c:ObjectLanguage>
 <o:Shortcut Id="o3">
 <a:ObjectID>19DCCC03-AC4E-4864-88D1-FA5705A9D3B5</a:ObjectID>
@@ -1029,7 +1029,7 @@ Constrain Labels=Yes
 Display Grid=No
 Show Page Delimiter=Yes
 Show Links intersections=Yes
-Activate automatic link routing=Yes
+Activate automatic link routing=No
 Grid size=800
 Graphic unit=2
 Window color=255 255 255
@@ -1566,8 +1566,8 @@ Shadow=0</a:DisplayPreferences>
 <a:PaperSource>1</a:PaperSource>
 <c:Symbols>
 <o:AssociationSymbol Id="o6">
-<a:Rect>((-700,-6400), (700,12400))</a:Rect>
-<a:ListOfPoints>((0,12000),(0,-6000))</a:ListOfPoints>
+<a:Rect>((-19366,-28449), (15056,-19148))</a:Rect>
+<a:ListOfPoints>((13106,-19548),(13106,-24899),(-15616,-24899),(-15616,-28049))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744448</a:LineColor>
@@ -1585,8 +1585,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:AssociationSymbol>
 <o:DependencySymbol Id="o10">
-<a:Rect>((-400,-6700), (15400,-5300))</a:Rect>
-<a:ListOfPoints>((0,-6000),(15000,-6000))</a:ListOfPoints>
+<a:Rect>((-2062,-44366), (7238,-42621))</a:Rect>
+<a:ListOfPoints>((-1662,-43666),(6838,-43666))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744576</a:LineColor>
@@ -1603,8 +1603,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:DependencySymbol>
 <o:DependencySymbol Id="o13">
-<a:Rect>((-15400,-6700), (400,4400))</a:Rect>
-<a:ListOfPoints>((-15000,4000),(-15000,-6000),(0,-6000))</a:ListOfPoints>
+<a:Rect>((-18265,-28449), (-13316,-12332))</a:Rect>
+<a:ListOfPoints>((-15790,-12732),(-15790,-28049))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744576</a:LineColor>
@@ -1622,7 +1622,7 @@ SOURCE 0 Arial,8,N</a:FontList>
 </o:DependencySymbol>
 <o:ClassSymbol Id="o7">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-11714,2226), (11713,21775))</a:Rect>
+<a:Rect>((1392,-19548), (24819,1))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -1643,7 +1643,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o8">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-13954,-21616), (13954,9617))</a:Rect>
+<a:Rect>((-29570,-59282), (-1662,-28049))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -1664,7 +1664,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o11">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((3634,-11392), (26367,-607))</a:Rect>
+<a:Rect>((6838,-49058), (29571,-38273))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -1685,7 +1685,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o14">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-23856,1042), (-6144,6958))</a:Rect>
+<a:Rect>((-24820,-12732), (-7108,-6816))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -1725,7 +1725,7 @@ Constrain Labels=Yes
 Display Grid=No
 Show Page Delimiter=Yes
 Show Links intersections=Yes
-Activate automatic link routing=Yes
+Activate automatic link routing=No
 Grid size=800
 Graphic unit=2
 Window color=255 255 255
@@ -2263,7 +2263,7 @@ Shadow=0</a:DisplayPreferences>
 <c:Symbols>
 <o:ClassSymbol Id="o21">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-19664,3634), (-8336,16366))</a:Rect>
+<a:Rect>((-26573,-14680), (-15245,-1948))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2284,7 +2284,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o23">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-6320,1686), (6321,18313))</a:Rect>
+<a:Rect>((-6745,-16627), (5896,0))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2305,7 +2305,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o25">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((7912,2173), (20089,17827))</a:Rect>
+<a:Rect>((14396,-16141), (26573,-487))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2326,7 +2326,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o27">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-17710,-11340), (3710,3340))</a:Rect>
+<a:Rect>((-19311,-39807), (2109,-25127))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2347,7 +2347,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o29">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((2649,-8419), (11351,419))</a:Rect>
+<a:Rect>((10609,-36886), (19311,-28048))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2368,7 +2368,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o31">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-22250,-16958), (-13750,-11042))</a:Rect>
+<a:Rect>((-15090,-55684), (-6590,-49768))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2389,7 +2389,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o33">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-11510,-17932), (-491,-10068))</a:Rect>
+<a:Rect>((1910,-56658), (12929,-48794))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2410,7 +2410,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o35">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((568,-18419), (11432,-9581))</a:Rect>
+<a:Rect>((21429,-57145), (32293,-48307))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2431,7 +2431,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o37">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((13649,-16958), (22351,-11042))</a:Rect>
+<a:Rect>((-32292,-55684), (-23590,-49768))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -2471,7 +2471,7 @@ Constrain Labels=Yes
 Display Grid=No
 Show Page Delimiter=Yes
 Show Links intersections=Yes
-Activate automatic link routing=Yes
+Activate automatic link routing=No
 Grid size=800
 Graphic unit=2
 Window color=255 255 255
@@ -3008,8 +3008,8 @@ Shadow=0</a:DisplayPreferences>
 <a:PaperSource>1</a:PaperSource>
 <c:Symbols>
 <o:AssociationSymbol Id="o40">
-<a:Rect>((-400,-400), (400,10400))</a:Rect>
-<a:ListOfPoints>((0,10000),(0,0))</a:ListOfPoints>
+<a:Rect>((-600,-39227), (9470,-29527))</a:Rect>
+<a:ListOfPoints>((0,-30127),(0,-35477),(8870,-35477),(8870,-38627))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744448</a:LineColor>
@@ -3027,8 +3027,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:AssociationSymbol>
 <o:DependencySymbol Id="o44">
-<a:Rect>((-13400,-400), (400,400))</a:Rect>
-<a:ListOfPoints>((0,0),(-13000,0))</a:ListOfPoints>
+<a:Rect>((-11750,-43646), (-2050,-42446))</a:Rect>
+<a:ListOfPoints>((-2650,-43046),(-11150,-43046))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744576</a:LineColor>
@@ -3045,8 +3045,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:DependencySymbol>
 <o:AssociationSymbol Id="o47">
-<a:Rect>((-13400,9600), (400,10400))</a:Rect>
-<a:ListOfPoints>((-13000,10000),(0,10000))</a:ListOfPoints>
+<a:Rect>((-30626,-14100), (600,-4400))</a:Rect>
+<a:ListOfPoints>((-30026,-5000),(-30026,-10350),(0,-10350),(0,-13500))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744448</a:LineColor>
@@ -3064,8 +3064,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:AssociationSymbol>
 <o:AssociationSymbol Id="o50">
-<a:Rect>((-400,9600), (13400,10400))</a:Rect>
-<a:ListOfPoints>((13000,10000),(0,10000))</a:ListOfPoints>
+<a:Rect>((-9100,-14100), (600,-4400))</a:Rect>
+<a:ListOfPoints>((-8500,-5000),(-8500,-9800),(0,-9800),(0,-13500))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744448</a:LineColor>
@@ -3083,8 +3083,8 @@ SOURCE 0 Arial,8,N</a:FontList>
 </c:Object>
 </o:AssociationSymbol>
 <o:AssociationSymbol Id="o53">
-<a:Rect>((-13400,-10400), (400,10400))</a:Rect>
-<a:ListOfPoints>((-13000,-10000),(0,10000))</a:ListOfPoints>
+<a:Rect>((-600,-14100), (13628,-4400))</a:Rect>
+<a:ListOfPoints>((13028,-5000),(13028,-9250),(0,-9250),(0,-13500))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744448</a:LineColor>
@@ -3103,7 +3103,7 @@ SOURCE 0 Arial,8,N</a:FontList>
 </o:AssociationSymbol>
 <o:ClassSymbol Id="o41">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-12409,1686), (12409,18313))</a:Rect>
+<a:Rect>((-12409,-30127), (12409,-13500))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3124,7 +3124,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o42">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-11520,-4419), (11521,4419))</a:Rect>
+<a:Rect>((-2650,-47465), (20391,-38627))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3145,7 +3145,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o45">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-17621,-2500), (-8379,2500))</a:Rect>
+<a:Rect>((-20392,-45546), (-11150,-40546))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3166,7 +3166,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o48">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-19514,7500), (-6487,12500))</a:Rect>
+<a:Rect>((-36540,-5000), (-23513,0))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3187,7 +3187,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o51">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((6486,7500), (19513,12500))</a:Rect>
+<a:Rect>((-15013,-5000), (-1986,0))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3208,7 +3208,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o54">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((-19514,-12500), (-6487,-7500))</a:Rect>
+<a:Rect>((6514,-5000), (19541,0))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>
@@ -3229,7 +3229,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:ClassSymbol>
 <o:ClassSymbol Id="o62">
 <a:IconMode>-1</a:IconMode>
-<a:Rect>((8750,-12500), (17250,-7500))</a:Rect>
+<a:Rect>((28041,-5000), (36541,0))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:FillColor>16770222</a:FillColor>
 <a:ShadowColor>12632256</a:ShadowColor>

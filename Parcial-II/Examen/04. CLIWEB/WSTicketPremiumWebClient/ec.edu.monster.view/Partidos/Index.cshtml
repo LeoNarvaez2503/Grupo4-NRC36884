@@ -180,6 +180,14 @@
             <option value="CAN" selected="@(ViewBag.Pais == "CAN")">Canadá (CAN)</option>
         </select>
     </div>
+    <div style="flex:1;min-width:165px;">
+        <select name="grupo" aria-label="Grupo del Mundial">
+            @foreach (var grupo in GruposMundial.Opciones)
+            {
+                <option value="@grupo" selected="@(ViewBag.Grupo == grupo)">@grupo</option>
+            }
+        </select>
+    </div>
     <button type="submit" class="btn btn-gold">FILTRAR</button>
     <a href="/Partidos" class="btn btn-outline">VER TODOS</a>
 </form>
@@ -200,7 +208,7 @@
                     <div class="stadium-top-row">
                         <span class="pill-dark">
                             <img src="@flagSede" class="flag-img flag-xs" alt="@p.PaisCodigo" style="border:none;box-shadow:none;" />
-                            @p.Codigo
+                            @p.Codigo · @p.Grupo
                         </span>
                         <span class="pill-avail">@p.TotalDisponibles disp.</span>
                     </div>

@@ -5,6 +5,12 @@ namespace ec.edu.monster.model
 {
     public class TicketPremiumBddModel
     {
+        // Compatibilidad con bases que aún tienen el calendario original de demostración.
+        private static DateTime FechaPartidoDemo(DateTime fecha) =>
+            fecha >= new DateTime(2026, 6, 11) && fecha < new DateTime(2026, 7, 20)
+                ? fecha.AddYears(1)
+                : fecha;
+
         public static string ConnectionString { get; set; } = string.Empty;
         private static readonly object EstadiosCacheLock = new();
         private static List<EstadioDto>? _estadiosCache;
@@ -334,6 +340,52 @@ namespace ec.edu.monster.model
             return new RespuestaOperacionDto { Exito = respFifa.Exito, Mensaje = respFifa.Mensaje };
         }
 
+        public List<CarritoReservaDto> ObtenerCarritoCliente(string cedula)
+        {
+            var lista = new List<CarritoReservaDto>();
+            if (string.IsNullOrWhiteSpace(cedula)) return lista;
+            string ced = cedula.Trim();
+            using var conn = AbrirConexion();
+            const string sql = @"
+                SELECT a.[PartidoCodigo],
+                       p.[EquipoLocal] + N' vs ' + p.[EquipoVisitante],
+                       e.[Nombre],
+                       p.[FechaHora],
+                       a.[LocalidadCodigo],
+                       l.[Descripcion],
+                       a.[Codigo],
+                       l.[PrecioBase],
+                       ISNULL(cl.[Nombre] + N' ' + cl.[Apellido], @Ced),
+                       @Ced
+                FROM [dbo].[Asientos] a
+                INNER JOIN [dbo].[Partidos] p ON p.[Codigo] = a.[PartidoCodigo]
+                INNER JOIN [dbo].[Estadios] e ON e.[Codigo] = p.[EstadioCodigo]
+                INNER JOIN [dbo].[Localidades] l ON l.[Codigo] = a.[LocalidadCodigo]
+                LEFT JOIN [dbo].[Clientes] cl ON cl.[Cedula] = a.[ReservaClienteCedula]
+                WHERE a.[Estado] = N'RESERVADO' AND a.[ReservaClienteCedula] = @Ced
+                ORDER BY a.[TimestampReserva] ASC, a.[Codigo] ASC;";
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Ced", ced);
+            using var rd = cmd.ExecuteReader();
+            while (rd.Read())
+            {
+                lista.Add(new CarritoReservaDto
+                {
+                    PartidoCodigo = rd.GetString(0),
+                    PartidoNombre = rd.GetString(1),
+                    EstadioNombre = rd.GetString(2),
+                    FechaPartido = FechaPartidoDemo(rd.GetDateTime(3)).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
+                    LocalidadCodigo = rd.GetString(4),
+                    LocalidadNombre = rd.GetString(5),
+                    AsientoCodigo = rd.GetString(6),
+                    PrecioUnitario = rd.GetDecimal(7),
+                    NombreOcupante = rd.GetString(8),
+                    CedulaOcupante = rd.GetString(9)
+                });
+            }
+            return lista;
+        }
+
         // ============================================================
         // 3. Credito Directo y Facturacion Multi-Partido
         // ============================================================
@@ -458,6 +510,26 @@ namespace ec.edu.monster.model
                 codigoQr = string.IsNullOrWhiteSpace(solicitud.CodigoQR)
                     ? $"TP2026|{numeroFactura}|{cedulaCliente}|{total.ToString("F2", CultureInfo.InvariantCulture)}"
                     : solicitud.CodigoQR.Trim();
+
+                // Evitar doble cobro si el QR ya fue pagado desde otro dispositivo
+                using (var connChk = AbrirConexion())
+                {
+                    const string sqlQrChk = "SELECT [Estado], ISNULL([FacturaNumero], N'') FROM [dbo].[PagosQR] WHERE [CodigoQR] = @Qr;";
+                    using var cmdChk = new SqlCommand(sqlQrChk, connChk);
+                    cmdChk.Parameters.AddWithValue("@Qr", codigoQr);
+                    using var rdChk = cmdChk.ExecuteReader();
+                    if (rdChk.Read() && rdChk.GetString(0) == "COMPLETADO")
+                    {
+                        string facYa = rdChk.GetString(1);
+                        return new FacturaResultadoDto
+                        {
+                            Exito = false,
+                            Mensaje = string.IsNullOrEmpty(facYa)
+                                ? "Este código QR ya fue pagado anteriormente."
+                                : $"Este código QR ya fue pagado y facturado en #{facYa}."
+                        };
+                    }
+                }
 
                 var respQr = _banco.ProcesarPagoQR(cedulaCliente, total, numeroFactura, codigoQr, "TicketPremium FIFA 2026");
                 if (!respQr.Exito)
@@ -608,7 +680,7 @@ namespace ec.edu.monster.model
                     FechaCompra = rd.GetDateTime(1).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
                     MetodoPago = rd.GetString(2),
                     Partido = rd.GetString(3),
-                    FechaPartido = rd.GetDateTime(4).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
+                    FechaPartido = FechaPartidoDemo(rd.GetDateTime(4)).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
                     Estadio = rd.GetString(5),
                     Localidad = rd.GetString(6),
                     AsientoCodigo = rd.GetString(7),
@@ -653,7 +725,7 @@ namespace ec.edu.monster.model
             using var rd = cmd.ExecuteReader();
             if (!rd.Read()) return rep;
             rep.Partido = rd.GetString(0);
-            rep.Fecha = rd.GetDateTime(1).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            rep.Fecha = FechaPartidoDemo(rd.GetDateTime(1)).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
             rep.Estadio = rd.GetString(2);
 
             if (rd.NextResult())
@@ -883,7 +955,7 @@ namespace ec.edu.monster.model
             using var rd = cmd.ExecuteReader();
             while (rd.Read())
             {
-                DateTime fh = rd.GetDateTime(3);
+                DateTime fh = FechaPartidoDemo(rd.GetDateTime(3));
                 lista.Add(new PartidoCatalogoDto
                 {
                     Codigo = rd.GetString(0),
@@ -906,7 +978,7 @@ namespace ec.edu.monster.model
             if (string.IsNullOrWhiteSpace(p.Codigo) || string.IsNullOrWhiteSpace(p.EquipoLocal) || string.IsNullOrWhiteSpace(p.EquipoVisitante) || string.IsNullOrWhiteSpace(p.EstadioCodigo))
                 return new RespuestaOperacionDto { Exito = false, Mensaje = "Todos los campos del partido son obligatorios." };
 
-            DateTime fecha = ParseFecha(!string.IsNullOrWhiteSpace(p.FechaHora) ? p.FechaHora : p.FechaHoraIso, new DateTime(2026, 6, 15, 18, 0, 0));
+            DateTime fecha = ParseFecha(!string.IsNullOrWhiteSpace(p.FechaHora) ? p.FechaHora : p.FechaHoraIso, DateTime.Today.AddDays(7).AddHours(18));
             string codigo = p.Codigo.Trim().ToUpperInvariant();
             string estCod = p.EstadioCodigo.Trim().ToUpperInvariant();
             bool esNuevo;
@@ -1104,7 +1176,7 @@ namespace ec.edu.monster.model
                 while (rd.Read())
                 {
                     string est = rd.GetString(0);
-                    DateTime fh = rd.GetDateTime(3);
+                    DateTime fh = FechaPartidoDemo(rd.GetDateTime(3));
                     if (!proxPorEstadio.TryGetValue(est, out var cur) || fh < cur.Fecha)
                     {
                         proxPorEstadio[est] = (fh, $"{rd.GetString(1)} vs {rd.GetString(2)} ({fh:dd/MM/yyyy})");
@@ -1221,6 +1293,46 @@ namespace ec.edu.monster.model
                 return new PagoQRDto { Exito = false, Mensaje = "Este código QR ya fue pagado anteriormente." };
             }
 
+            // Si el QR corresponde a un Carrito de boletos (CARRITO|asiento1,asiento2...), emitir factura automaticamente
+            if (concepto.StartsWith("CARRITO|", StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(factura))
+            {
+                var asientosCod = concepto["CARRITO|".Length..]
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (asientosCod.Count > 0)
+                {
+                    var compraRes = ProcesarCompra(new CompraSolicitudDto
+                    {
+                        ClienteCedula = clienteCedula.Trim(),
+                        MetodoPago = "QR",
+                        CodigoQR = token,
+                        Items = asientosCod.Select(a => new ItemCompraDto { AsientoCodigo = a }).ToList()
+                    });
+                    if (!compraRes.Exito)
+                        return new PagoQRDto { Exito = false, Mensaje = compraRes.Mensaje };
+
+                    var ctaPost = ConsultarCuentaBancoCliente(clienteCedula.Trim());
+                    return new PagoQRDto
+                    {
+                        Exito = true,
+                        Codigo = id,
+                        CodigoQR = token,
+                        FacturaNumero = compraRes.NumeroFactura,
+                        ClienteCedula = clienteCedula.Trim(),
+                        Comercio = comercio,
+                        Concepto = $"Compra de {asientosCod.Count} entrada(s) - {compraRes.NumeroFactura}",
+                        Monto = compraRes.Total,
+                        Estado = "COMPLETADO",
+                        Fecha = compraRes.Fecha,
+                        ImagenQRBase64 = compraRes.ImagenQRBase64,
+                        NumeroOperacionBanco = compraRes.NumeroOperacionBanco,
+                        SaldoRestanteBanco = ctaPost.Saldo,
+                        Mensaje = $"✅ Factura {compraRes.NumeroFactura} emitida y pagada con QR ({asientosCod.Count} boleto(s))."
+                    };
+                }
+            }
+
             var respBanco = _banco.ProcesarPagoQR(clienteCedula.Trim(), monto, factura, token, comercio);
             if (!respBanco.Exito)
                 return new PagoQRDto { Exito = false, Mensaje = respBanco.Mensaje };
@@ -1271,6 +1383,37 @@ namespace ec.edu.monster.model
                 NumeroOperacionBanco = respBanco.NumeroOperacion,
                 SaldoRestanteBanco = respBanco.SaldoActual,
                 Mensaje = respBanco.Mensaje
+            };
+        }
+
+        public PagoQRDto ConsultarEstadoQR(string codigoQR)
+        {
+            if (string.IsNullOrWhiteSpace(codigoQR))
+                return new PagoQRDto { Exito = false, Mensaje = "Código QR vacío." };
+            using var conn = AbrirConexion();
+            const string sql = @"
+                SELECT [Codigo], [CodigoQR], ISNULL([FacturaNumero], N''), [ClienteCedula], [Comercio], [Concepto], [Monto], [Estado],
+                       ISNULL([FechaPago], [FechaCreacion])
+                FROM [dbo].[PagosQR]
+                WHERE [CodigoQR] = @Qr;";
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Qr", codigoQR.Trim());
+            using var rd = cmd.ExecuteReader();
+            if (!rd.Read())
+                return new PagoQRDto { Exito = false, CodigoQR = codigoQR.Trim(), Estado = "NO_ENCONTRADO", Mensaje = "QR no encontrado." };
+            return new PagoQRDto
+            {
+                Exito = true,
+                Codigo = rd.GetInt32(0),
+                CodigoQR = rd.GetString(1),
+                FacturaNumero = rd.GetString(2),
+                ClienteCedula = rd.GetString(3),
+                Comercio = rd.GetString(4),
+                Concepto = rd.GetString(5),
+                Monto = rd.GetDecimal(6),
+                Estado = rd.GetString(7),
+                Fecha = rd.GetDateTime(8).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
+                Mensaje = rd.GetString(7) == "COMPLETADO" ? $"Pagado en factura {rd.GetString(2)}" : "Pendiente de pago"
             };
         }
 
